@@ -116,6 +116,7 @@
                 <!-- CONTROLES EXCLUSIVOS SUPERADMIN Y SESIÓN -->
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="btn-manage-buildings" onclick="openBuildingsModal()" class="hidden px-3 py-1.5 rounded-xl bg-[#eef5f7] hover:bg-[#e0eef1] border border-[#cde0e4] text-[#2b5b66] text-xs font-bold">🏢 Comunidades (<span id="header-buildings-count">0</span>)</button>
+                    <button id="btn-manage-catalogs" onclick="openCatalogsModal()" class="px-3 py-1.5 rounded-xl bg-[#eef5f7] hover:bg-[#e0eef1] border border-[#cde0e4] text-[#2b5b66] text-xs font-bold">📚 Catálogos (Categorías / Empresas / Personal)</button>
                     <button id="btn-manage-users" onclick="openUsersModal()" class="hidden px-3 py-1.5 rounded-xl bg-[#eef5f7] hover:bg-[#e0eef1] border border-[#cde0e4] text-[#2b5b66] text-xs font-bold">👥 Usuarios</button>
                     <button id="btn-manage-stamp" onclick="openStampModal()" class="hidden px-3 py-1.5 rounded-xl bg-[#eef5f7] hover:bg-[#e0eef1] border border-[#cde0e4] text-[#2b5b66] text-xs font-bold">🏛️ Logo y Timbre</button>
                     <button id="btn-backup-json" onclick="downloadBackupJSON()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Descargar Respaldo JSON">💾 JSON</button>
@@ -177,21 +178,22 @@
                             <select id="task-building" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría *</label>
-                            <select id="task-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                                <option>Mantención Preventiva</option>
-                                <option>Reparación Urgente</option>
-                                <option>Certificación SEC / Ascensores</option>
-                                <option>Proyecto Mejora</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-slate-600">Categoría (Manual o Lista) *</label>
+                                <button type="button" onclick="openCatalogsModal('categories')" class="text-[10px] font-extrabold text-[#3d7b87] hover:underline">⚙️ Gestionar</button>
+                            </div>
+                            <input id="task-type" list="dl-task-categories" required placeholder="Seleccione o escriba nueva..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Título del Requerimiento *</label>
                             <input id="task-title" type="text" required placeholder="Ej: Mantención sala de bombas y calderas" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Empresa / Proveedor</label>
-                            <input id="task-company" type="text" placeholder="Ej: TermoClima SpA" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-slate-600">Empresa / Proveedor</label>
+                                <button type="button" onclick="openCatalogsModal('companies')" class="text-[10px] font-extrabold text-[#3d7b87] hover:underline">⚙️ Gestionar</button>
+                            </div>
+                            <input id="task-company" list="dl-companies" type="text" placeholder="Seleccione o escriba proveedor..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Inicio</label>
@@ -314,8 +316,11 @@
                             <input id="sh-month" type="text" value="Diciembre 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Trabajador Reemplazante *</label>
-                            <input id="sh-worker" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-slate-600">Trabajador / Reemplazante *</label>
+                                <button type="button" onclick="openCatalogsModal('workers')" class="text-[10px] font-extrabold text-[#3d7b87] hover:underline">⚙️ Lista</button>
+                            </div>
+                            <input id="sh-worker" list="dl-workers" oninput="autoFillWorkerData(this.value, 'sh-rut', '', 'sh-rate')" type="text" required placeholder="Seleccione o digite nombre..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">RUT Trabajador *</label>
@@ -562,7 +567,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Trabajador *</label>
-                            <input id="hd-staff" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <input id="hd-staff" list="dl-workers" oninput="autoFillWorkerData(this.value, '', 'hd-role')" type="text" required placeholder="Seleccione o digite..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Cargo / Horario</label>
@@ -650,7 +655,7 @@
                         <h3 class="text-base font-extrabold text-[#0f2942] mb-3">9A. Bitácora Diaria de Supervisión</h3>
                         <form onsubmit="saveStaffDailyLogForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-3">
                             <select id="sl-building" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-                            <input id="sl-worker" type="text" required placeholder="Nombre trabajador" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <input id="sl-worker" list="dl-workers" oninput="autoFillWorkerData(this.value, '', 'sl-role')" type="text" required placeholder="Seleccione o digite trabajador" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                             <input id="sl-role" type="text" value="Conserje" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                             <input id="sl-date" type="date" class="default-today px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                             <input id="sl-notes" type="text" required placeholder="Observación de supervisión..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
@@ -676,7 +681,7 @@
                         <h3 class="text-base font-extrabold text-rose-800 mb-3">9B. Registro de Amonestaciones</h3>
                         <form onsubmit="saveAdmonitionForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-rose-50/50 p-3.5 rounded-xl border border-rose-200 mb-3">
                             <select id="ad-building" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-                            <input id="ad-worker" type="text" required placeholder="Trabajador notificado" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <input id="ad-worker" list="dl-workers" type="text" required placeholder="Seleccione o digite trabajador" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                             <select id="ad-severity" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
                                 <option>Amonestación Verbal</option>
                                 <option>Amonestación Escrita</option>
@@ -720,7 +725,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Trabajador *</label>
-                            <input id="vc-worker" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <input id="vc-worker" list="dl-workers" oninput="autoFillWorkerData(this.value, 'vc-rut', 'vc-role')" type="text" required placeholder="Seleccione o digite nombre" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">RUT / Cargo</label>
@@ -746,7 +751,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Reemplazante</label>
-                            <input id="vc-replacement" type="text" placeholder="Nombre reemplazo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                            <input id="vc-replacement" list="dl-workers" type="text" placeholder="Seleccione o digite reemplazo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
                         <div class="flex items-end">
                             <button type="submit" class="w-full py-2 rounded-xl bg-[#569ba8] text-white font-bold text-xs">Autorizar Vacaciones</button>
@@ -1117,16 +1122,94 @@
         </div>
     </div>
 
+    <!-- LISTAS AUTOCOMPLETABLES DINÁMICAS (AUTO-APRENDIZAJE + CATÁLOGO MANUAL) -->
+    <datalist id="dl-task-categories"></datalist>
+    <datalist id="dl-companies"></datalist>
+    <datalist id="dl-workers"></datalist>
+
+    <!-- MODAL GESTOR MAESTRO DE CATÁLOGOS (CATEGORÍAS, PROVEEDORES Y TRABAJADORES/REEMPLAZOS) -->
+    <div id="modal-catalogs" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#0f2942]">📚 Catálogos Maestros (Manual y Auto-Guardado Inteligente)</h3>
+                    <p class="text-[11px] text-slate-500">Todo dato nuevo digitado en los formularios se guarda automáticamente aquí, y también puedes añadir, editar o eliminar manualmente.</p>
+                </div>
+                <button onclick="closeModal('modal-catalogs')" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-xs">✕</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button onclick="switchCatalogTab('categories')" id="cat-tab-categories" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f2942] text-white">1. Categorías de Trabajos</button>
+                <button onclick="switchCatalogTab('companies')" id="cat-tab-companies" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">2. Empresas y Proveedores</button>
+                <button onclick="switchCatalogTab('workers')" id="cat-tab-workers" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">3. Trabajadores y Reemplazos</button>
+            </div>
+
+            <!-- PESTAÑA 1: CATEGORÍAS -->
+            <div id="cat-panel-categories" class="space-y-4">
+                <form onsubmit="saveCatalogCategory(event)" class="flex flex-wrap gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <input type="hidden" id="cat-edit-old">
+                    <input id="cat-name-input" type="text" required placeholder="Nombre de Categoría (Ej: Mantención Ascensores, Gasfitería...)" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#569ba8] text-white font-bold text-xs">Guardar Categoría</button>
+                    <button type="button" onclick="document.getElementById('cat-edit-old').value=''; document.getElementById('cat-name-input').value='';" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Limpiar</button>
+                </form>
+                <div id="catalog-categories-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- PESTAÑA 2: EMPRESAS Y PROVEEDORES -->
+            <div id="cat-panel-companies" class="hidden space-y-4">
+                <form onsubmit="saveCatalogCompany(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <input type="hidden" id="comp-edit-id">
+                    <input id="comp-name" type="text" required placeholder="Razón Social / Proveedor *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                    <input id="comp-rut" type="text" placeholder="RUT Empresa" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <input id="comp-category" list="dl-task-categories" placeholder="Rubro / Categoría" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <input id="comp-contact" type="text" placeholder="Teléfono / Correo contacto" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <div class="sm:col-span-4 flex justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('comp-edit-id').value=''; event.target.closest('form').reset();" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Limpiar</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-bold">Guardar Empresa / Proveedor</button>
+                    </div>
+                </form>
+                <div id="catalog-companies-list" class="space-y-2"></div>
+            </div>
+
+            <!-- PESTAÑA 3: TRABAJADORES Y REEMPLAZOS -->
+            <div id="cat-panel-workers" class="hidden space-y-4">
+                <form onsubmit="saveCatalogWorker(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <input type="hidden" id="wrk-edit-id">
+                    <input id="wrk-name" type="text" required placeholder="Nombre Completo *" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                    <input id="wrk-rut" type="text" placeholder="RUT (12.345.678-9)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <input id="wrk-role" type="text" placeholder="Cargo / Reemplazo" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <input id="wrk-phone" type="text" placeholder="Teléfono" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <input id="wrk-rate" type="number" min="0" placeholder="Valor Turno CLP" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <div class="sm:col-span-3 lg:col-span-6 flex justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('wrk-edit-id').value=''; event.target.closest('form').reset();" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Limpiar</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-bold">Guardar Trabajador / Reemplazo</button>
+                    </div>
+                </form>
+                <div id="catalog-workers-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // =====================================================================
         // 1. ESTADO GLOBAL Y PERSISTENCIA
         // =====================================================================
         const STORAGE_KEY = 'andreu_integral_platform_v5';
 
+        const DEFAULT_CATEGORIES = [
+            'Mantención Preventiva',
+            'Reparación Urgente',
+            'Certificación SEC / Ascensores',
+            'Proyecto Mejora',
+            'Gasfitería y Bombas',
+            'Electricidad y Corrientes Débiles',
+            'Aseo y Ornato'
+        ];
+
         const DEFAULT_BUILDINGS = [
-            { id: 'b1', name: 'Edificio Nero', rut: '53.325.158-7', address: 'Julio Prado 1646, Ñuñoa' },
-            { id: 'b2', name: 'Activa Blanco Viel', rut: '53.410.920-4', address: 'Ventura Blanco Viel 1377, San Miguel' },
-            { id: 'b3', name: 'Condominio Parque Macul', rut: '53.512.880-1', address: 'Av. Macul 3420, Macul' }
+            { id: 'b-nero', name: 'Edificio Nero', rut: '53.325.158-7', address: 'San Miguel, Santiago' },
+            { id: 'b-activa', name: 'Activa Blanco Viel', rut: '53.341.902-4', address: 'Ventura Blanco Viel 1377, San Miguel' },
+            { id: 'b-andreu', name: 'Comunidad Piloto ANDREÜ', rut: '77.729.716-3', address: 'Santiago Centro, Región Metropolitana' }
         ];
 
         const DEFAULT_USERS = [
@@ -1155,6 +1238,13 @@
             activeView: 'matrix',
             brandLogoDataUrl: '',
             officialStampDataUrl: '',
+            taskCategories: [...DEFAULT_CATEGORIES],
+            companyDirectory: [
+                { id: 'c1', name: 'ElectroBombas Chile Ltda.', rut: '76.412.390-2', category: 'Mantención Preventiva', contact: '+56 2 2450 8890' }
+            ],
+            workerDirectory: [
+                { id: 'w1', name: 'ESTHER BERNAL NAVARRO', rut: '22.993.799-5', role: 'AUXILIAR PART TIME', phone: '+56 934243504', rate: 35000 }
+            ],
             buildings: [...DEFAULT_BUILDINGS],
             users: [...DEFAULT_USERS],
             tasks: [
@@ -1215,6 +1305,185 @@
 
         let dashChartInstance = null;
         let cachedAndreuPdfLogoPng = '';
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatCLP(val) {
+            const num = Number(val || 0);
+            return '$' + num.toLocaleString('es-CL');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = type === 'error'
+                ? 'bg-red-700 text-white border-red-800'
+                : (type === 'warning' ? 'bg-amber-600 text-white border-amber-700' : 'bg-[#0f2942] text-white border-[#569ba8]');
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl border text-xs font-bold transition-all ${styles}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function syncCollectionToCloud() {
+            saveStateToLocal();
+            const badge = document.getElementById('sync-status-badge');
+            if (badge) {
+                badge.textContent = '● Guardado Local Sincronizado';
+            }
+        }
+
+        function downloadBackupJSON() {
+            if (!isSuperAdmin()) return showToast('Solo el Superadmin puede descargar respaldos.', 'error');
+            const data = { ...state, currentUser: null, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Respaldo_ANDREU_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+        }
+
+        function handleBrandImageUpload(event, key) {
+            if (!isSuperAdmin()) return;
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state[key] = reader.result;
+                if (key === 'brandLogoDataUrl') cachedAndreuPdfLogoPng = reader.result;
+                saveStateToLocal();
+                renderBrandLogos();
+                showToast('Imagen corporativa actualizada.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getDefaultAndreuSvgMarkup() {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 310" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;">
+                    <!-- 6 Ventanas laterales en perspectiva (#dad7d4) -->
+                    <polygon points="18,92 43,72 43,96 18,116" fill="#dad7d4"/>
+                    <polygon points="54,64 70,51 70,74 54,87" fill="#dad7d4"/>
+                    <polygon points="18,136 43,121 43,152 18,167" fill="#dad7d4"/>
+                    <polygon points="54,114 77,100 77,132 54,146" fill="#dad7d4"/>
+                    <polygon points="22,186 38,179 38,199 22,204" fill="#dad7d4"/>
+                    <polygon points="51,173 77,161 77,198 51,203" fill="#dad7d4"/>
+                    <!-- Bloque arquitectónico inclinado (#dad7d4) -->
+                    <polygon points="99,0 286,62 286,236 99,236" fill="#dad7d4"/>
+                    <!-- Letra A blanca calada -->
+                    <path d="M117,216 L176,98 L208,98 L267,216 L232,216 L220,190 L164,190 L152,216 Z M175,164 L209,164 L192,126 Z" fill="#ffffff"/>
+                    <!-- Letras N D R E U (#569ba8) -->
+                    <path d="M300,216 L300,98 L330,98 L398,176 L398,98 L428,98 L428,216 L400,216 L330,136 L330,216 Z" fill="#569ba8"/>
+                    <path d="M460,98 L524,98 C568,98 596,122 596,157 C596,192 568,216 524,216 L460,216 Z M492,124 L492,190 L523,190 C549,190 564,177 564,157 C564,137 549,124 523,124 Z" fill="#569ba8"/>
+                    <path d="M622,216 L622,98 L688,98 C716,98 734,113 734,136 C734,154 723,167 706,172 L738,216 L702,216 L674,176 L654,176 L654,216 Z M654,123 L654,152 L686,152 C698,152 704,146 704,137 C704,128 698,123 686,123 Z" fill="#569ba8"/>
+                    <path d="M760,216 L760,98 L874,98 L874,124 L792,124 L792,144 L864,144 L864,169 L792,169 L792,190 L876,190 L876,216 Z" fill="#569ba8"/>
+                    <path d="M902,138 L934,138 L934,176 C934,189 943,197 958,197 C973,197 982,189 982,176 L982,138 L1014,138 L1014,177 C1014,204 992,221 958,221 C924,221 902,204 902,177 Z" fill="#569ba8"/>
+                    <!-- Dos círculos grises diéresis sobre la Ü (#808285) -->
+                    <circle cx="918" cy="112" r="15" fill="#808285"/>
+                    <circle cx="998" cy="112" r="15" fill="#808285"/>
+                    <!-- Subtítulo corporativo -->
+                    <text x="515" y="290" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="400" fill="#808285" letter-spacing="1">Asesoria y administración.</text>
+                </svg>
+            `;
+        }
+
+        function renderBrandLogos() {
+            const markup = state.brandLogoDataUrl
+                ? `<img src="${state.brandLogoDataUrl}" alt="ANDREÜ" class="max-h-full max-w-full object-contain">`
+                : getDefaultAndreuSvgMarkup();
+            ['login-brand-logo-box', 'header-brand-logo-box', 'public-brand-logo-box'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = markup;
+            });
+        }
+
+        function generateQRCodeDataUrl(text) {
+            try {
+                if (!window.QRCode) return '';
+                const holder = document.createElement('div');
+                holder.style.position = 'fixed';
+                holder.style.left = '-9999px';
+                document.body.appendChild(holder);
+                new QRCode(holder, {
+                    text: String(text || window.location.href),
+                    width: 160,
+                    height: 160,
+                    colorDark: '#0f2942',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                const canvas = holder.querySelector('canvas');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : '';
+                holder.remove();
+                return dataUrl;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function drawAndreuVectorLogoInPDF(doc, x = 14, y = 8, scale = 0.2) {
+            const w = 260 * scale;
+            const h = 77.5 * scale;
+            const logoImg = state.brandLogoDataUrl || cachedAndreuPdfLogoPng;
+            if (logoImg) {
+                try {
+                    doc.addImage(logoImg, 'PNG', x, y, w, h);
+                    return;
+                } catch (e) {}
+            }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.setTextColor(86, 155, 168);
+            doc.text('ANDREÜ', x, y + 8);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(128, 130, 133);
+            doc.text('Asesoria y administración.', x, y + 13);
+        }
+
+        function createEditorialPDF(orientation = 'portrait', docTitle = 'INFORME OFICIAL', communitySubtitle = '') {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+            const pageW = doc.internal.pageSize.getWidth();
+            const todayStr = new Date().toLocaleDateString('es-CL');
+
+            drawAndreuVectorLogoInPDF(doc, 14, 7, 0.22);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(15, 41, 66);
+            doc.text(String(docTitle || '').toUpperCase(), pageW - 14, 13, { align: 'right' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Emitido: ${todayStr} • RUT 77.729.716-3`, pageW - 14, 18.5, { align: 'right' });
+
+            doc.setDrawColor(86, 155, 168);
+            doc.setLineWidth(0.6);
+            doc.line(14, 26, pageW - 14, 26);
+
+            if (communitySubtitle) {
+                doc.setFillColor(238, 245, 247);
+                doc.roundedRect(14, 29, pageW - 28, 11, 2, 2, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.setTextColor(43, 91, 102);
+                doc.text(`COMUNIDAD / EDIFICIO: ${String(communitySubtitle).toUpperCase()}`, 18, 36);
+            }
+            return doc;
+        }
 
         function buildCrispAndreuLogoPng() {
             return new Promise(resolve => {
@@ -1286,207 +1555,90 @@
             if (!state.users.some(u => u.username === 'admin')) {
                 state.users.unshift(DEFAULT_USERS[0]);
             }
-        }
-
-        function syncCollectionToCloud() {
-            saveStateToLocal();
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        function formatCLP(val) {
-            return '$' + Number(val || 0).toLocaleString('es-CL');
-        }
-
-        function showToast(msg, type = 'success') {
-            const box = document.getElementById('toast-container');
-            if (!box) return;
-            const el = document.createElement('div');
-            const colors = type === 'error' ? 'bg-red-700 text-white' : (type === 'warning' ? 'bg-amber-600 text-white' : 'bg-[#0f2942] text-white');
-            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold transition ${colors}`;
-            el.textContent = msg;
-            box.appendChild(el);
-            setTimeout(() => el.remove(), 3400);
-        }
-
-        // =====================================================================
-        // 2. LOGOTIPO VECTORIAL OFICIAL ANDREÜ Y TIMBRE CIRCULAR
-        // =====================================================================
-        function getDefaultAndreuSvgMarkup() {
-            return `
-            <svg viewBox="0 0 520 155" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ventanas laterales perspectiva -->
-                <polygon points="10,44 26,31 26,46 10,58" fill="#dad7d4"/>
-                <polygon points="31,27 45,16 45,32 31,42" fill="#dad7d4"/>
-                <polygon points="10,66 26,55 26,71 10,81" fill="#dad7d4"/>
-                <polygon points="31,51 45,41 45,58 31,67" fill="#dad7d4"/>
-                <polygon points="12,89 26,81 26,95 12,102" fill="#dad7d4"/>
-                <polygon points="31,78 45,70 45,88 31,94" fill="#dad7d4"/>
-                <!-- Torre principal con A calada -->
-                <path d="M54 2 L152 32 L152 116 L54 116 Z M96 44 L72 106 L87 106 L92 92 L114 92 L119 106 L134 106 L110 44 Z M103 60 L110 81 L96 81 Z" fill="#dad7d4" fill-rule="evenodd"/>
-                <!-- N -->
-                <path d="M163 46 H177 L205 86 V46 H218 V106 H205 L176 65 V106 H163 Z" fill="#569ba8"/>
-                <!-- D -->
-                <path d="M234 46 H262 C282 46 294 58 294 76 C294 94 282 106 262 106 H234 Z M248 58 V94 H261 C273 94 280 87 280 76 C280 65 273 58 261 58 Z" fill="#569ba8" fill-rule="evenodd"/>
-                <!-- R -->
-                <path d="M308 46 H340 C354 46 361 53 361 64 C361 73 356 79 347 81 L363 106 H347 L333 83 H322 V106 H308 Z M322 57 V72 H339 C344 72 347 69 347 64.5 C347 60 344 57 339 57 Z" fill="#569ba8" fill-rule="evenodd"/>
-                <!-- E -->
-                <path d="M376 46 H424 V58 H390 V70 H420 V81 H390 V94 H425 V106 H376 Z" fill="#569ba8"/>
-                <!-- U -->
-                <path d="M442 46 H456 V80 C456 90 462 95 471 95 C480 95 486 90 486 80 V46 H500 V81 C500 98 489 107 471 107 C453 107 442 98 442 81 Z" fill="#569ba8"/>
-                <!-- Diéresis gris -->
-                <circle cx="449" cy="31" r="7.5" fill="#808285"/>
-                <circle cx="493" cy="31" r="7.5" fill="#808285"/>
-                <!-- Subtítulo -->
-                <text x="10" y="142" fill="#77797c" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25.5" font-weight="400" letter-spacing="0.4">Asesoria y administración.</text>
-            </svg>`;
-        }
-
-        function renderBrandLogos() {
-            const markup = state.brandLogoDataUrl
-                ? `<img src="${state.brandLogoDataUrl}" alt="ANDREÜ" class="max-h-full max-w-full object-contain">`
-                : getDefaultAndreuSvgMarkup();
-            const loginBox = document.getElementById('login-brand-logo-box');
-            const headerBox = document.getElementById('header-brand-logo-box');
-            if (loginBox) loginBox.innerHTML = markup;
-            if (headerBox) headerBox.innerHTML = markup;
-        }
-
-        function handleBrandImageUpload(event, key) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                state[key] = reader.result;
-                saveStateToLocal();
-                renderBrandLogos();
-                showToast('Imagen corporativa actualizada.');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function drawAndreuVectorLogoInPDF(doc, x = 14, y = 5, scale = 0.16) {
-            const targetW = 520 * scale * 0.72;
-            const targetH = 155 * scale * 0.72;
-            if (state.brandLogoDataUrl) {
-                try {
-                    doc.addImage(state.brandLogoDataUrl, 'PNG', x, y, targetW, targetH);
-                    return;
-                } catch (e) {}
+            if (!Array.isArray(state.taskCategories) || !state.taskCategories.length) {
+                state.taskCategories = [...DEFAULT_CATEGORIES];
             }
-            if (cachedAndreuPdfLogoPng) {
-                try {
-                    doc.addImage(cachedAndreuPdfLogoPng, 'PNG', x, y, targetW, targetH);
-                    return;
-                } catch (e) {}
-            }
-            // Respaldo vectorial limpio en caso de carga síncrona previa al canvas
-            const px = v => x + v * scale;
-            const py = v => y + v * scale;
-            doc.setFillColor(218, 215, 212);
-            doc.triangle(px(10), py(44), px(26), py(31), px(26), py(46), 'F');
-            doc.triangle(px(10), py(44), px(26), py(46), px(10), py(58), 'F');
-            doc.triangle(px(31), py(27), px(45), py(16), px(45), py(32), 'F');
-            doc.triangle(px(31), py(27), px(45), py(32), px(31), py(42), 'F');
-            doc.triangle(px(10), py(66), px(26), py(55), px(26), py(71), 'F');
-            doc.triangle(px(10), py(66), px(26), py(71), px(10), py(81), 'F');
-            doc.triangle(px(31), py(51), px(45), py(41), px(45), py(58), 'F');
-            doc.triangle(px(31), py(51), px(45), py(58), px(31), py(67), 'F');
-            doc.triangle(px(12), py(89), px(26), py(81), px(26), py(95), 'F');
-            doc.triangle(px(12), py(89), px(26), py(95), px(12), py(102), 'F');
-            doc.triangle(px(31), py(78), px(45), py(70), px(45), py(88), 'F');
-            doc.triangle(px(31), py(78), px(45), py(88), px(31), py(94), 'F');
-            doc.triangle(px(54), py(2), px(152), py(32), px(152), py(116), 'F');
-            doc.triangle(px(54), py(2), px(152), py(116), px(54), py(116), 'F');
-            doc.setFillColor(255, 255, 255);
-            doc.triangle(px(96), py(44), px(110), py(44), px(134), py(106), 'F');
-            doc.triangle(px(96), py(44), px(134), py(106), px(119), py(106), 'F');
-            doc.triangle(px(96), py(44), px(110), py(44), px(87), py(106), 'F');
-            doc.triangle(px(96), py(44), px(87), py(106), px(72), py(106), 'F');
-            doc.rect(px(88), py(81), 30 * scale, 11 * scale, 'F');
-            doc.setFillColor(218, 215, 212);
-            doc.triangle(px(103), py(60), px(96), py(81), px(110), py(81), 'F');
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(22 * scale * 5.2);
-            doc.setTextColor(86, 155, 168);
-            doc.text('NDREU', px(162), py(104));
-            doc.setFillColor(128, 130, 133);
-            doc.circle(px(449), py(31), 7.5 * scale, 'F');
-            doc.circle(px(493), py(31), 7.5 * scale, 'F');
-            doc.setTextColor(119, 121, 124);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.2);
-            doc.text('Asesoria y administración.', px(10), py(139));
+            if (!Array.isArray(state.companyDirectory)) state.companyDirectory = [];
+            if (!Array.isArray(state.workerDirectory)) state.workerDirectory = [];
         }
 
-        function createEditorialPDF(orientation = 'portrait', docTitle = 'INFORME OFICIAL', communityName = '') {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation, unit: 'mm', format: 'letter' });
-            const pageW = doc.internal.pageSize.getWidth();
-
-            doc.setFillColor(255, 255, 255);
-            doc.rect(0, 0, pageW, 38, 'F');
-            drawAndreuVectorLogoInPDF(doc, 14, 5, 0.16);
-
-            const maxTitleW = pageW - 115;
-            doc.setTextColor(15, 41, 66);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.5);
-            const titleLines = doc.splitTextToSize(String(docTitle || '').toUpperCase(), maxTitleW);
-            doc.text(titleLines, pageW - 14, 12, { align: 'right' });
-
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.5);
-            doc.setTextColor(100, 116, 139);
-            const metaY = 12 + titleLines.length * 4.2;
-            doc.text(`Emitido: ${new Date().toLocaleDateString('es-CL')} • RUT 77.729.716-3`, pageW - 14, metaY, { align: 'right' });
-
-            doc.setFillColor(86, 155, 168);
-            doc.rect(14, 29, pageW - 28, 1.1, 'F');
-
-            if (communityName) {
-                const bldObj = state.buildings.find(b => b.name === communityName);
-                doc.setFillColor(244, 248, 249);
-                doc.setDrawColor(213, 228, 231);
-                doc.roundedRect(14, 32, pageW - 28, 10, 2, 2, 'FD');
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(8.5);
-                doc.setTextColor(15, 41, 66);
-                doc.text(`COMUNIDAD: ${String(communityName).toUpperCase()}`, 18, 38.2);
-                if (bldObj?.rut || bldObj?.address) {
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(7.5);
-                    doc.setTextColor(71, 85, 105);
-                    doc.text(`RUT: ${bldObj.rut || '-'} | ${bldObj.address || ''}`, pageW - 18, 38.2, { align: 'right' });
-                }
+        function refreshAllDatalists() {
+            const catDl = document.getElementById('dl-task-categories');
+            if (catDl) {
+                catDl.innerHTML = (state.taskCategories || []).map(c => `<option value="${escapeHtml(c)}">`).join('');
             }
-            return doc;
+            const compDl = document.getElementById('dl-companies');
+            if (compDl) {
+                compDl.innerHTML = (state.companyDirectory || []).map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.rut || '')} ${escapeHtml(c.category || '')}</option>`).join('');
+            }
+            const wrkDl = document.getElementById('dl-workers');
+            if (wrkDl) {
+                wrkDl.innerHTML = (state.workerDirectory || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.rut || '')} • ${escapeHtml(w.role || '')}</option>`).join('');
+            }
         }
 
-        function generateQRCodeDataUrl(text) {
-            try {
-                if (!window.QRCode) return '';
-                const tempDiv = document.createElement('div');
-                tempDiv.style.position = 'fixed';
-                tempDiv.style.left = '-9999px';
-                document.body.appendChild(tempDiv);
-                new QRCode(tempDiv, {
-                    text: String(text || window.location.href),
-                    width: 180,
-                    height: 180,
-                    colorDark: '#0f2942',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
+        function autoLearnCategory(catName) {
+            const clean = String(catName || '').trim();
+            if (!clean) return;
+            if (!state.taskCategories.some(c => c.toLowerCase() === clean.toLowerCase())) {
+                state.taskCategories.push(clean);
+                refreshAllDatalists();
+            }
+        }
+
+        function autoLearnCompany(compName, category = '') {
+            const clean = String(compName || '').trim();
+            if (!clean) return;
+            if (!state.companyDirectory.some(c => c.name.toLowerCase() === clean.toLowerCase())) {
+                state.companyDirectory.push({
+                    id: 'c-' + Date.now(),
+                    name: clean,
+                    rut: '',
+                    category: String(category || '').trim(),
+                    contact: ''
                 });
-                const canvas = tempDiv.querySelector('canvas');
-                const img = tempDiv.querySelector('img');
-                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-                tempDiv.remove();
-                return dataUrl;
-            } catch (e) {
-                return '';
+                refreshAllDatalists();
+            }
+        }
+
+        function autoLearnWorker(data = {}) {
+            const cleanName = String(data.name || '').trim();
+            if (!cleanName) return;
+            const existing = state.workerDirectory.find(w => w.name.toLowerCase() === cleanName.toLowerCase() || (data.rut && w.rut && w.rut === data.rut));
+            if (existing) {
+                if (data.rut && !existing.rut) existing.rut = data.rut;
+                if (data.role && !existing.role) existing.role = data.role;
+                if (data.phone && !existing.phone) existing.phone = data.phone;
+                if (data.rate && !existing.rate) existing.rate = Number(data.rate);
+            } else {
+                state.workerDirectory.push({
+                    id: 'w-' + Date.now() + Math.floor(Math.random() * 99),
+                    name: cleanName,
+                    rut: String(data.rut || '').trim(),
+                    role: String(data.role || '').trim(),
+                    phone: String(data.phone || '').trim(),
+                    rate: Number(data.rate || 0)
+                });
+            }
+            refreshAllDatalists();
+        }
+
+        function autoFillWorkerData(workerName, rutInputId = '', roleInputId = '', rateInputId = '') {
+            const clean = String(workerName || '').trim().toLowerCase();
+            if (!clean) return;
+            const found = (state.workerDirectory || []).find(w => w.name.toLowerCase() === clean);
+            if (!found) return;
+            if (rutInputId && found.rut) {
+                const el = document.getElementById(rutInputId);
+                if (el) el.value = found.rut;
+            }
+            if (roleInputId && found.role) {
+                const el = document.getElementById(roleInputId);
+                if (el) el.value = found.role;
+            }
+            if (rateInputId && found.rate) {
+                const el = document.getElementById(rateInputId);
+                if (el) el.value = found.rate;
             }
         }
 
@@ -1828,6 +1980,7 @@
         }
 
         function renderAllModules() {
+            refreshAllDatalists();
             const countEl = document.getElementById('header-buildings-count');
             if (countEl) countEl.textContent = getAccessibleBuildings().length;
             try { renderMatrixModule(); } catch (e) { console.error(e); }
@@ -1853,14 +2006,19 @@
 
             const imgFile = document.getElementById('task-image')?.files?.[0];
             const imgObj = await readFileAsDataUrl(imgFile);
+            const catVal = document.getElementById('task-type').value.trim();
+            const compVal = document.getElementById('task-company').value.trim();
+
+            autoLearnCategory(catVal);
+            autoLearnCompany(compVal, catVal);
 
             const item = {
                 id: 't-' + Date.now(),
                 folio: 'REQ-' + String(state.tasks.length + 1).padStart(3, '0'),
                 building,
-                type: document.getElementById('task-type').value,
+                type: catVal,
                 title: document.getElementById('task-title').value.trim(),
-                company: document.getElementById('task-company').value.trim(),
+                company: compVal,
                 startDate: document.getElementById('task-start').value,
                 endDate: document.getElementById('task-end').value,
                 cost: Number(document.getElementById('task-cost').value || 0),
@@ -2084,10 +2242,11 @@
                 link: document.getElementById('sh-link')?.value.trim() || '',
                 image: imgObj?.dataUrl || ''
             };
+            autoLearnWorker({ name: s.worker, rut: s.rut, role: s.type, rate: s.rate });
             state.shifts.unshift(s);
             syncCollectionToCloud();
             renderShifts();
-            showToast('Comprobante de turno registrado con QR y link público.');
+            showToast('Comprobante de turno registrado y trabajador guardado en catálogo.');
         }
 
         function getShiftPublicPayload(s) {
@@ -2537,14 +2696,16 @@
             event.preventDefault();
             const building = document.getElementById('hd-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
-            state.holidayCoverages.unshift({
+            const rec = {
                 id: 'hd-' + Date.now(),
                 building,
                 date: document.getElementById('hd-date').value,
                 holidayName: document.getElementById('hd-name').value.trim(),
                 staffName: document.getElementById('hd-staff').value.trim(),
                 role: document.getElementById('hd-role').value.trim()
-            });
+            };
+            autoLearnWorker({ name: rec.staffName, role: rec.role });
+            state.holidayCoverages.unshift(rec);
             syncCollectionToCloud();
             renderHolidaysModule();
             showToast('Cobertura de feriado asignada.');
@@ -2696,14 +2857,16 @@
             event.preventDefault();
             const building = document.getElementById('sl-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
-            state.staffDailyLogs.unshift({
+            const rec = {
                 id: 'sl-' + Date.now(),
                 building,
                 worker: document.getElementById('sl-worker').value.trim(),
                 role: document.getElementById('sl-role').value.trim(),
                 date: document.getElementById('sl-date').value,
                 notes: document.getElementById('sl-notes').value.trim()
-            });
+            };
+            autoLearnWorker({ name: rec.worker, role: rec.role });
+            state.staffDailyLogs.unshift(rec);
             syncCollectionToCloud();
             renderStaffLogModule();
             showToast('Registro de bitácora guardado.');
@@ -2713,14 +2876,16 @@
             event.preventDefault();
             const building = document.getElementById('ad-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
-            state.staffAdmonitions.unshift({
+            const rec = {
                 id: 'ad-' + Date.now(),
                 building,
                 worker: document.getElementById('ad-worker').value.trim(),
                 severity: document.getElementById('ad-severity').value,
                 date: document.getElementById('ad-date').value,
                 reason: document.getElementById('ad-reason').value.trim()
-            });
+            };
+            autoLearnWorker({ name: rec.worker });
+            state.staffAdmonitions.unshift(rec);
             syncCollectionToCloud();
             renderStaffLogModule();
             showToast('Constancia de amonestación emitida.');
@@ -2809,7 +2974,7 @@
             event.preventDefault();
             const building = document.getElementById('vc-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
-            state.vacations.unshift({
+            const rec = {
                 id: 'vc-' + Date.now(),
                 building,
                 worker: document.getElementById('vc-worker').value.trim(),
@@ -2821,7 +2986,12 @@
                 returnDate: document.getElementById('vc-return').value,
                 replacement: document.getElementById('vc-replacement').value.trim() || 'Por asignar',
                 status: 'Autorizado'
-            });
+            };
+            autoLearnWorker({ name: rec.worker, rut: rec.rut, role: rec.role });
+            if (rec.replacement && rec.replacement !== 'Por asignar') {
+                autoLearnWorker({ name: rec.replacement, role: 'Reemplazo' });
+            }
+            state.vacations.unshift(rec);
             syncCollectionToCloud();
             renderVacationsModule();
             showToast('Comprobante de vacaciones registrado.');
@@ -2963,6 +3133,7 @@
             } else {
                 state.staffProfiles.unshift(profile);
             }
+            autoLearnWorker({ name: profile.fullName, rut: profile.rut, role: profile.role, phone: profile.phone });
             syncCollectionToCloud();
             resetStaffProfileForm();
             renderStaffProfilesModule();
@@ -3373,13 +3544,165 @@
             document.getElementById('modal-stamp').classList.remove('hidden');
         }
 
-        function downloadBackupJSON() {
-            if (!isSuperAdmin()) return showToast('Solo el Superadmin puede descargar respaldos.', 'error');
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `Respaldo_ANDREU_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
+        function openCatalogsModal(tab = 'categories') {
+            document.getElementById('modal-catalogs')?.classList.remove('hidden');
+            switchCatalogTab(tab);
+        }
+
+        function switchCatalogTab(tab) {
+            ['categories', 'companies', 'workers'].forEach(t => {
+                document.getElementById(`cat-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`cat-tab-${t}`);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f2942] text-white'
+                        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+                }
+            });
+            renderCatalogModalLists();
+        }
+
+        function renderCatalogModalLists() {
+            refreshAllDatalists();
+            const catBox = document.getElementById('catalog-categories-list');
+            if (catBox) {
+                catBox.innerHTML = (state.taskCategories || []).map(c => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <span class="font-bold text-[#0f2942]">${escapeHtml(c)}</span>
+                        <div class="space-x-1">
+                            <button type="button" onclick="editCatalogCategory('${escapeHtml(c)}')" class="px-2 py-1 rounded bg-slate-200 font-bold text-[10.5px]">Editar</button>
+                            <button type="button" onclick="deleteCatalogCategory('${escapeHtml(c)}')" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold text-[10.5px]">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const compBox = document.getElementById('catalog-companies-list');
+            if (compBox) {
+                compBox.innerHTML = (state.companyDirectory || []).length ? state.companyDirectory.map(c => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div>
+                            <p class="font-extrabold text-[#0f2942]">${escapeHtml(c.name)} <span class="text-[#569ba8]">${c.rut ? '(' + escapeHtml(c.rut) + ')' : ''}</span></p>
+                            <p class="text-[11px] text-slate-500">Rubro: ${escapeHtml(c.category || '-')} • Contacto: ${escapeHtml(c.contact || '-')}</p>
+                        </div>
+                        <div class="space-x-1">
+                            <button type="button" onclick="editCatalogCompany('${c.id}')" class="px-2.5 py-1 rounded bg-slate-200 font-bold text-[10.5px]">Editar</button>
+                            <button type="button" onclick="state.companyDirectory=state.companyDirectory.filter(x=>x.id!=='${c.id}'); syncCollectionToCloud(); renderCatalogModalLists();" class="px-2.5 py-1 rounded bg-red-50 text-red-700 font-bold text-[10.5px]">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('') : '<p class="text-xs text-slate-400">Sin empresas guardadas aún.</p>';
+            }
+
+            const wrkBox = document.getElementById('catalog-workers-list');
+            if (wrkBox) {
+                wrkBox.innerHTML = (state.workerDirectory || []).length ? state.workerDirectory.map(w => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div>
+                            <p class="font-extrabold text-[#0f2942]">${escapeHtml(w.name)} <span class="text-[#569ba8]">${w.rut ? '• RUT ' + escapeHtml(w.rut) : ''}</span></p>
+                            <p class="text-[11px] text-slate-500">Cargo: ${escapeHtml(w.role || '-')} • Tel: ${escapeHtml(w.phone || '-')} ${w.rate ? '• Turno: ' + formatCLP(w.rate) : ''}</p>
+                        </div>
+                        <div class="space-x-1">
+                            <button type="button" onclick="editCatalogWorker('${w.id}')" class="px-2.5 py-1 rounded bg-slate-200 font-bold text-[10.5px]">Editar</button>
+                            <button type="button" onclick="state.workerDirectory=state.workerDirectory.filter(x=>x.id!=='${w.id}'); syncCollectionToCloud(); renderCatalogModalLists();" class="px-2.5 py-1 rounded bg-red-50 text-red-700 font-bold text-[10.5px]">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('') : '<p class="text-xs text-slate-400">Sin trabajadores o reemplazos guardados aún.</p>';
+            }
+        }
+
+        function saveCatalogCategory(event) {
+            event.preventDefault();
+            const oldVal = document.getElementById('cat-edit-old').value;
+            const newVal = document.getElementById('cat-name-input').value.trim();
+            if (!newVal) return;
+            if (oldVal) {
+                state.taskCategories = state.taskCategories.map(c => c === oldVal ? newVal : c);
+            } else if (!state.taskCategories.some(c => c.toLowerCase() === newVal.toLowerCase())) {
+                state.taskCategories.push(newVal);
+            }
+            document.getElementById('cat-edit-old').value = '';
+            document.getElementById('cat-name-input').value = '';
+            syncCollectionToCloud();
+            renderCatalogModalLists();
+            showToast('Categoría actualizada en el catálogo.');
+        }
+
+        function editCatalogCategory(cat) {
+            document.getElementById('cat-edit-old').value = cat;
+            document.getElementById('cat-name-input').value = cat;
+        }
+
+        function deleteCatalogCategory(cat) {
+            state.taskCategories = state.taskCategories.filter(c => c !== cat);
+            syncCollectionToCloud();
+            renderCatalogModalLists();
+        }
+
+        function saveCatalogCompany(event) {
+            event.preventDefault();
+            const editId = document.getElementById('comp-edit-id').value;
+            const obj = {
+                id: editId || ('c-' + Date.now()),
+                name: document.getElementById('comp-name').value.trim(),
+                rut: document.getElementById('comp-rut').value.trim(),
+                category: document.getElementById('comp-category').value.trim(),
+                contact: document.getElementById('comp-contact').value.trim()
+            };
+            if (obj.category) autoLearnCategory(obj.category);
+            if (editId) {
+                state.companyDirectory = state.companyDirectory.map(c => c.id === editId ? obj : c);
+            } else {
+                state.companyDirectory.unshift(obj);
+            }
+            document.getElementById('comp-edit-id').value = '';
+            event.target.reset();
+            syncCollectionToCloud();
+            renderCatalogModalLists();
+            showToast('Empresa / Proveedor guardado.');
+        }
+
+        function editCatalogCompany(id) {
+            const c = state.companyDirectory.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('comp-edit-id').value = c.id;
+            document.getElementById('comp-name').value = c.name || '';
+            document.getElementById('comp-rut').value = c.rut || '';
+            document.getElementById('comp-category').value = c.category || '';
+            document.getElementById('comp-contact').value = c.contact || '';
+        }
+
+        function saveCatalogWorker(event) {
+            event.preventDefault();
+            const editId = document.getElementById('wrk-edit-id').value;
+            const obj = {
+                id: editId || ('w-' + Date.now()),
+                name: document.getElementById('wrk-name').value.trim(),
+                rut: document.getElementById('wrk-rut').value.trim(),
+                role: document.getElementById('wrk-role').value.trim(),
+                phone: document.getElementById('wrk-phone').value.trim(),
+                rate: Number(document.getElementById('wrk-rate').value || 0)
+            };
+            if (editId) {
+                state.workerDirectory = state.workerDirectory.map(w => w.id === editId ? obj : w);
+            } else {
+                state.workerDirectory.unshift(obj);
+            }
+            document.getElementById('wrk-edit-id').value = '';
+            event.target.reset();
+            syncCollectionToCloud();
+            renderCatalogModalLists();
+            showToast('Trabajador / Reemplazo guardado.');
+        }
+
+        function editCatalogWorker(id) {
+            const w = state.workerDirectory.find(x => x.id === id);
+            if (!w) return;
+            document.getElementById('wrk-edit-id').value = w.id;
+            document.getElementById('wrk-name').value = w.name || '';
+            document.getElementById('wrk-rut').value = w.rut || '';
+            document.getElementById('wrk-role').value = w.role || '';
+            document.getElementById('wrk-phone').value = w.phone || '';
+            document.getElementById('wrk-rate').value = w.rate || '';
         }
 
         function importBackupJSON(event) {
