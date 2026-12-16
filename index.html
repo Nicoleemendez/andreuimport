@@ -1214,10 +1214,41 @@
         };
 
         let dashChartInstance = null;
+        let cachedAndreuPdfLogoPng = '';
+
+        function buildCrispAndreuLogoPng() {
+            return new Promise(resolve => {
+                if (cachedAndreuPdfLogoPng) return resolve(cachedAndreuPdfLogoPng);
+                try {
+                    const svgMarkup = getDefaultAndreuSvgMarkup();
+                    const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(svgBlob);
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 1040;
+                        canvas.height = 310;
+                        const ctx = canvas.getContext('2d');
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        URL.revokeObjectURL(url);
+                        cachedAndreuPdfLogoPng = canvas.toDataURL('image/png');
+                        resolve(cachedAndreuPdfLogoPng);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        resolve('');
+                    };
+                    img.src = url;
+                } catch (e) {
+                    resolve('');
+                }
+            });
+        }
 
         function saveStateToLocal() {
             try {
-                const toSave = { ...state };
+                const toSave = { ...state, currentUser: null };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
             } catch (e) {
                 console.warn('No se pudo guardar en localStorage:', e);
@@ -1337,15 +1368,23 @@
         }
 
         function drawAndreuVectorLogoInPDF(doc, x = 14, y = 5, scale = 0.16) {
+            const targetW = 520 * scale * 0.72;
+            const targetH = 155 * scale * 0.72;
             if (state.brandLogoDataUrl) {
                 try {
-                    doc.addImage(state.brandLogoDataUrl, 'PNG', x, y, 52, 16);
+                    doc.addImage(state.brandLogoDataUrl, 'PNG', x, y, targetW, targetH);
                     return;
                 } catch (e) {}
             }
+            if (cachedAndreuPdfLogoPng) {
+                try {
+                    doc.addImage(cachedAndreuPdfLogoPng, 'PNG', x, y, targetW, targetH);
+                    return;
+                } catch (e) {}
+            }
+            // Respaldo vectorial limpio en caso de carga síncrona previa al canvas
             const px = v => x + v * scale;
             const py = v => y + v * scale;
-
             doc.setFillColor(218, 215, 212);
             doc.triangle(px(10), py(44), px(26), py(31), px(26), py(46), 'F');
             doc.triangle(px(10), py(44), px(26), py(46), px(10), py(58), 'F');
@@ -1359,10 +1398,8 @@
             doc.triangle(px(12), py(89), px(26), py(95), px(12), py(102), 'F');
             doc.triangle(px(31), py(78), px(45), py(70), px(45), py(88), 'F');
             doc.triangle(px(31), py(78), px(45), py(88), px(31), py(94), 'F');
-
             doc.triangle(px(54), py(2), px(152), py(32), px(152), py(116), 'F');
             doc.triangle(px(54), py(2), px(152), py(116), px(54), py(116), 'F');
-
             doc.setFillColor(255, 255, 255);
             doc.triangle(px(96), py(44), px(110), py(44), px(134), py(106), 'F');
             doc.triangle(px(96), py(44), px(134), py(106), px(119), py(106), 'F');
@@ -1371,44 +1408,13 @@
             doc.rect(px(88), py(81), 30 * scale, 11 * scale, 'F');
             doc.setFillColor(218, 215, 212);
             doc.triangle(px(103), py(60), px(96), py(81), px(110), py(81), 'F');
-
-            doc.setFillColor(86, 155, 168);
-            doc.rect(px(163), py(46), 13 * scale, 60 * scale, 'F');
-            doc.rect(px(205), py(46), 13 * scale, 60 * scale, 'F');
-            doc.triangle(px(163), py(46), px(177), py(46), px(218), py(106), 'F');
-            doc.triangle(px(163), py(46), px(218), py(106), px(205), py(106), 'F');
-
-            doc.rect(px(234), py(46), 14 * scale, 60 * scale, 'F');
-            doc.roundedRect(px(234), py(46), 60 * scale, 60 * scale, 22 * scale, 22 * scale, 'F');
-            doc.setFillColor(255, 255, 255);
-            doc.roundedRect(px(248), py(58), 32 * scale, 36 * scale, 12 * scale, 12 * scale, 'F');
-
-            doc.setFillColor(86, 155, 168);
-            doc.rect(px(308), py(46), 14 * scale, 60 * scale, 'F');
-            doc.roundedRect(px(308), py(46), 53 * scale, 36 * scale, 12 * scale, 12 * scale, 'F');
-            doc.setFillColor(255, 255, 255);
-            doc.roundedRect(px(322), py(57), 25 * scale, 15 * scale, 5 * scale, 5 * scale, 'F');
-            doc.setFillColor(86, 155, 168);
-            doc.triangle(px(333), py(79), px(347), py(79), px(363), py(106), 'F');
-            doc.triangle(px(333), py(79), px(363), py(106), px(347), py(106), 'F');
-
-            doc.rect(px(376), py(46), 14 * scale, 60 * scale, 'F');
-            doc.rect(px(376), py(46), 48 * scale, 12 * scale, 'F');
-            doc.rect(px(376), py(70), 44 * scale, 11 * scale, 'F');
-            doc.rect(px(376), py(94), 49 * scale, 12 * scale, 'F');
-
-            doc.roundedRect(px(442), py(46), 58 * scale, 61 * scale, 24 * scale, 24 * scale, 'F');
-            doc.setFillColor(255, 255, 255);
-            doc.rect(px(442), py(44), 58 * scale, 16 * scale, 'F');
-            doc.roundedRect(px(456), py(44), 30 * scale, 50 * scale, 12 * scale, 12 * scale, 'F');
-            doc.setFillColor(86, 155, 168);
-            doc.rect(px(442), py(46), 14 * scale, 34 * scale, 'F');
-            doc.rect(px(486), py(46), 14 * scale, 34 * scale, 'F');
-
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(22 * scale * 5.2);
+            doc.setTextColor(86, 155, 168);
+            doc.text('NDREU', px(162), py(104));
             doc.setFillColor(128, 130, 133);
             doc.circle(px(449), py(31), 7.5 * scale, 'F');
             doc.circle(px(493), py(31), 7.5 * scale, 'F');
-
             doc.setTextColor(119, 121, 124);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.2);
@@ -3539,23 +3545,20 @@
         // =====================================================================
         // 17. INICIALIZACIÓN DE LA PLATAFORMA
         // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             loadStateFromLocal();
+            state.currentUser = null;
             renderBrandLogos();
             initChloeDraggable();
+            await buildCrispAndreuLogoPng();
 
             if (checkAndRenderPublicTaskView()) {
                 return;
             }
 
-            if (state.currentUser) {
-                const stillValid = state.users.find(u => u.username === state.currentUser.username);
-                if (stillValid) {
-                    state.currentUser = stillValid;
-                    enterAppView();
-                    return;
-                }
-            }
+            // Siempre solicitar usuario y contraseña al ingresar al link de la web
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
             document.getElementById('login-view').classList.remove('hidden');
             document.getElementById('app-view').classList.add('hidden');
         });
