@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -37,6 +38,28 @@
 
     <!-- TOAST NOTIFICATIONS -->
     <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA PÚBLICA DE VERIFICACIÓN (SIN LOGIN, VÍA LINK / QR DE TAREA)     -->
+    <!-- ===================================================================== -->
+    <div id="public-task-view" class="hidden min-h-screen bg-gradient-to-br from-slate-100 via-[#eef5f7] to-slate-200 p-4 sm:p-8 flex items-center justify-center">
+        <div class="max-w-3xl w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-white">
+                <div id="public-brand-logo-box" class="w-48 h-14 flex items-center"></div>
+                <div class="text-right">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eef5f7] text-[#3d7b87] text-[11px] font-extrabold uppercase tracking-wide">
+                        Documento Verificado • ANDREÜ
+                    </span>
+                    <p id="public-doc-folio" class="text-xs font-bold text-slate-500 mt-1">Folio Oficial</p>
+                </div>
+            </div>
+            <div id="public-task-body" class="p-6 sm:p-8 space-y-5 text-sm"></div>
+            <div class="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                <span>ANDREÜ Asesoría y Administración Limitada • RUT 77.729.716-3</span>
+                <button onclick="exitPublicView()" class="px-4 py-2 rounded-xl bg-[#0f2942] text-white font-bold text-xs">Ir al Portal Privado</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- VISTA 1: PORTAL DE ACCESO PRIVADO (SIN CHLOE NI ACCESOS RÁPIDOS)      -->
@@ -195,6 +218,14 @@
                         <div>
                             <button type="submit" class="w-full py-2 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white font-bold text-xs shadow">Guardar Requerimiento</button>
                         </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">🔗 Enlace Externo / Drive / Cotización (Opcional para PDF y QR)</label>
+                            <input id="task-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">📷 Imagen de Evidencia / Respaldo (Se incluye en PDF y Link Público)</label>
+                            <input id="task-image" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#0f2942] file:text-white file:font-bold">
+                        </div>
                     </form>
 
                     <!-- FILTROS Y TABLA -->
@@ -308,6 +339,14 @@
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Motivo / Titular</label>
                             <input id="sh-reason" type="text" placeholder="Ej: Licencia médica conserje noche" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                         </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">🔗 Enlace Respaldo / Licencia (Opcional PDF y QR)</label>
+                            <input id="sh-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">📷 Imagen Adjunta Comprobante (Opcional)</label>
+                            <input id="sh-image" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#0f2942] file:text-white file:font-bold">
+                        </div>
                         <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
                             <button type="submit" class="px-5 py-2 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white font-bold text-xs">Registrar y Generar Comprobante</button>
                         </div>
@@ -371,6 +410,14 @@
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Detalle *</label>
                             <input id="st-detail" type="text" required placeholder="Descripción del evento..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">🔗 Link Evidencia / Video / Acta (Opcional PDF y QR)</label>
+                            <input id="st-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">📷 Fotografía Evidencia Mayordomía (Opcional)</label>
+                            <input id="st-image" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#0f2942] file:text-white file:font-bold">
                         </div>
                         <div class="sm:col-span-2 lg:col-span-5 flex justify-end">
                             <button type="submit" class="px-5 py-2 rounded-xl bg-[#569ba8] text-white font-bold text-xs">Registrar Novedad</button>
@@ -1412,6 +1459,192 @@
             return doc;
         }
 
+        function generateQRCodeDataUrl(text) {
+            try {
+                if (!window.QRCode) return '';
+                const tempDiv = document.createElement('div');
+                tempDiv.style.position = 'fixed';
+                tempDiv.style.left = '-9999px';
+                document.body.appendChild(tempDiv);
+                new QRCode(tempDiv, {
+                    text: String(text || window.location.href),
+                    width: 180,
+                    height: 180,
+                    colorDark: '#0f2942',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                const canvas = tempDiv.querySelector('canvas');
+                const img = tempDiv.querySelector('img');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+                tempDiv.remove();
+                return dataUrl;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function buildPublicRecordUrl(payload) {
+            try {
+                const cleanPayload = {
+                    t: payload.t || 'Documento ANDREÜ',
+                    f: payload.f || 'OFICIAL',
+                    b: payload.b || '',
+                    s: payload.s || 'Vigente',
+                    d: payload.d || '',
+                    m: payload.m || [],
+                    l: payload.l || '',
+                    id: payload.id || ''
+                };
+                const jsonStr = JSON.stringify(cleanPayload);
+                const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                return `${baseUrl}#public=${b64}`;
+            } catch (e) {
+                return window.location.href;
+            }
+        }
+
+        function copyPublicShareLink(payload) {
+            const url = buildPublicRecordUrl(payload);
+            const inp = document.createElement('input');
+            inp.value = url;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            inp.remove();
+            showToast('🔗 Link público copiado al portapapeles. Incluye vista y código QR.');
+        }
+
+        function appendPDFLinkQrAndImage(doc, options = {}) {
+            const { publicUrl = '', externalLink = '', imageDataUrl = '', label = 'Verificación Digital y Enlace Público' } = options;
+            const qrTarget = publicUrl || externalLink || window.location.href;
+            const qrDataUrl = generateQRCodeDataUrl(qrTarget);
+
+            let curY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 60) + 6;
+            const pageH = doc.internal.pageSize.getHeight();
+            const pageW = doc.internal.pageSize.getWidth();
+
+            if (curY > pageH - 68) {
+                doc.addPage();
+                drawAndreuVectorLogoInPDF(doc, 14, 5, 0.14);
+                curY = 34;
+            }
+
+            doc.setFillColor(244, 248, 249);
+            doc.setDrawColor(205, 224, 228);
+            doc.roundedRect(14, curY, pageW - 28, 30, 2.5, 2.5, 'FD');
+
+            if (qrDataUrl) {
+                try { doc.addImage(qrDataUrl, 'PNG', 17, curY + 2.5, 25, 25); } catch (e) {}
+            }
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.setTextColor(15, 41, 66);
+            doc.text(label.toUpperCase(), 46, curY + 7.5);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.2);
+            doc.setTextColor(61, 123, 135);
+            if (publicUrl) {
+                const pubShort = publicUrl.length > 88 ? publicUrl.slice(0, 88) + '...' : publicUrl;
+                doc.textWithLink(`Link Público: ${pubShort}`, 46, curY + 13.5, { url: publicUrl });
+            }
+            if (externalLink) {
+                const extShort = externalLink.length > 88 ? externalLink.slice(0, 88) + '...' : externalLink;
+                doc.textWithLink(`Enlace Adjunto: ${extShort}`, 46, curY + 19.5, { url: externalLink });
+            } else {
+                doc.setTextColor(100, 116, 139);
+                doc.text('Escanee el código QR para validar la autenticidad y estado en línea.', 46, curY + 19.5);
+            }
+
+            curY += 35;
+
+            if (imageDataUrl) {
+                if (curY > pageH - 85) {
+                    doc.addPage();
+                    drawAndreuVectorLogoInPDF(doc, 14, 5, 0.14);
+                    curY = 34;
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.setTextColor(15, 41, 66);
+                doc.text('EVIDENCIA FOTOGRÁFICA ADJUNTA:', 14, curY);
+                try {
+                    doc.addImage(imageDataUrl, 'JPEG', 14, curY + 3, 78, 52);
+                } catch (e) {}
+            }
+        }
+
+        function checkAndRenderPublicTaskView() {
+            const hash = window.location.hash || '';
+            const search = window.location.search || '';
+            let encoded = '';
+            if (hash.includes('public=')) encoded = hash.split('public=')[1].split('&')[0];
+            else if (search.includes('public=')) encoded = search.split('public=')[1].split('&')[0];
+            if (!encoded) return false;
+
+            try {
+                const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                const data = JSON.parse(jsonStr);
+
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-view').classList.add('hidden');
+                document.getElementById('public-task-view').classList.remove('hidden');
+
+                const logoBox = document.getElementById('public-brand-logo-box');
+                if (logoBox) {
+                    logoBox.innerHTML = state.brandLogoDataUrl
+                        ? `<img src="${state.brandLogoDataUrl}" class="max-h-full max-w-full object-contain">`
+                        : getDefaultAndreuSvgMarkup();
+                }
+                document.getElementById('public-doc-folio').textContent = `${data.t || 'Documento'} • ${data.f || ''}`;
+
+                // Buscar imagen local si el registro existe en el navegador
+                let localImage = '';
+                if (data.id) {
+                    const tMatch = state.tasks.find(x => x.id === data.id);
+                    const sMatch = state.shifts.find(x => x.id === data.id);
+                    const stMatch = state.stewardRecords.find(x => x.id === data.id);
+                    const mMatch = state.meterReadings.find(x => x.id === data.id);
+                    localImage = tMatch?.image || sMatch?.image || stMatch?.image || mMatch?.photo || '';
+                }
+
+                const metaRows = (data.m || []).map(([k, v]) => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">${escapeHtml(k)}</p>
+                        <p class="text-xs font-extrabold text-[#0f2942] mt-0.5">${escapeHtml(v)}</p>
+                    </div>
+                `).join('');
+
+                document.getElementById('public-task-body').innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                        <div>
+                            <p class="text-xs font-bold text-[#569ba8] uppercase">${escapeHtml(data.b || 'Comunidad ANDREÜ')}</p>
+                            <h1 class="text-xl font-extrabold text-[#0f2942]">${escapeHtml(data.t || 'Ficha Pública de Gestión')}</h1>
+                        </div>
+                        <span class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">${escapeHtml(data.s || 'Vigente')}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${metaRows}</div>
+                    ${data.d ? `<div class="p-4 rounded-2xl bg-[#eef5f7] border border-[#cde0e4] text-xs text-slate-700"><strong>Detalle / Observaciones:</strong><br>${escapeHtml(data.d)}</div>` : ''}
+                    ${data.l ? `<div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700">🔗 Enlace de Referencia Adjunto:</span><a href="${escapeHtml(data.l)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-bold">Abrir Enlace</a></div>` : ''}
+                    ${localImage ? `<div><p class="text-xs font-bold text-slate-700 mb-2">📷 Evidencia Fotográfica:</p><img src="${localImage}" class="max-h-72 rounded-2xl border border-slate-200 shadow-sm"></div>` : ''}
+                `;
+                return true;
+            } catch (e) {
+                console.warn('Error decodificando vista pública:', e);
+                return false;
+            }
+        }
+
+        function exitPublicView() {
+            window.history.replaceState(null, '', window.location.href.split('#')[0].split('?')[0]);
+            document.getElementById('public-task-view').classList.add('hidden');
+            if (state.currentUser) enterAppView();
+            else document.getElementById('login-view').classList.remove('hidden');
+        }
+
         function applyOfficialCircularStamp(doc) {
             const totalPages = doc.getNumberOfPages();
             for (let p = 1; p <= totalPages; p++) {
@@ -1607,10 +1840,13 @@
         // =====================================================================
         // 4. MÓDULO 1: MATRIZ DE TRABAJOS
         // =====================================================================
-        function saveTaskForm(event) {
+        async function saveTaskForm(event) {
             event.preventDefault();
             const building = document.getElementById('task-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
+
+            const imgFile = document.getElementById('task-image')?.files?.[0];
+            const imgObj = await readFileAsDataUrl(imgFile);
 
             const item = {
                 id: 't-' + Date.now(),
@@ -1623,14 +1859,42 @@
                 endDate: document.getElementById('task-end').value,
                 cost: Number(document.getElementById('task-cost').value || 0),
                 status: document.getElementById('task-status').value,
-                description: document.getElementById('task-desc').value.trim()
+                description: document.getElementById('task-desc').value.trim(),
+                link: document.getElementById('task-link')?.value.trim() || '',
+                image: imgObj?.dataUrl || ''
             };
             state.tasks.unshift(item);
             syncCollectionToCloud();
             event.target.reset();
             initializeDefaultFormDates();
             renderMatrixModule();
-            showToast('Requerimiento registrado correctamente.');
+            showToast('Requerimiento registrado con QR y link público.');
+        }
+
+        function getTaskPublicPayload(t) {
+            return {
+                id: t.id,
+                t: `${t.folio} • ${t.title}`,
+                f: t.folio,
+                b: t.building,
+                s: t.status,
+                d: t.description || '',
+                l: t.link || '',
+                m: [
+                    ['Comunidad', t.building],
+                    ['Categoría', t.type],
+                    ['Empresa Ejecutora', t.company || '-'],
+                    ['Plazo Ejecución', `${t.startDate || '-'} al ${t.endDate || '-'}`],
+                    ['Inversión Estimada', formatCLP(t.cost)],
+                    ['Estado Actual', t.status]
+                ]
+            };
+        }
+
+        function copyTaskPublicLink(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            copyPublicShareLink(getTaskPublicPayload(t));
         }
 
         function renderMatrixModule() {
@@ -1660,7 +1924,8 @@
                         <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${t.status === 'Completado' ? 'bg-emerald-100 text-emerald-800' : (t.status === 'En Ejecución' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700')}">${escapeHtml(t.status)}</span>
                     </td>
                     <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="exportSingleTaskPDF('${t.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF</button>
+                        <button onclick="copyTaskPublicLink('${t.id}')" class="px-2 py-1 rounded bg-[#eef5f7] border border-[#cde0e4] text-[#2b5b66] text-[10.5px] font-bold" title="Copiar Link Público con QR y Evidencia">🔗 Link</button>
+                        <button onclick="exportSingleTaskPDF('${t.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF + QR</button>
                         <button onclick="state.tasks=state.tasks.filter(x=>x.id!=='${t.id}'); syncCollectionToCloud(); renderMatrixModule();" class="px-2 py-1 rounded bg-red-50 text-red-700 text-[10.5px] font-bold">✕</button>
                     </td>
                 </tr>
@@ -1670,6 +1935,7 @@
         function exportSingleTaskPDF(id) {
             const t = state.tasks.find(x => x.id === id);
             if (!t) return;
+            const publicUrl = buildPublicRecordUrl(getTaskPublicPayload(t));
             const doc = createEditorialPDF('portrait', `FICHA TÉCNICA • ${t.folio}`, t.building);
             doc.autoTable({
                 startY: 46,
@@ -1687,8 +1953,15 @@
                     ['Empresa Ejecutora', t.company || '-'],
                     ['Plazo Ejecución', `${t.startDate || '-'} al ${t.endDate || '-'}`],
                     ['Inversión Estimada', formatCLP(t.cost)],
-                    ['Estado Actual', t.status]
+                    ['Estado Actual', t.status],
+                    ['Enlace Referencia', t.link || 'Ver código QR adjunto']
                 ]
+            });
+            appendPDFLinkQrAndImage(doc, {
+                publicUrl,
+                externalLink: t.link || '',
+                imageDataUrl: t.image || '',
+                label: `QR y Link Público de Tarea • ${t.folio}`
             });
             applyOfficialCircularStamp(doc);
             doc.save(`Ficha_${t.folio}_${t.building.replace(/\s+/g, '_')}.pdf`);
@@ -1703,8 +1976,12 @@
                 theme: 'grid',
                 headStyles: { fillColor: [15, 41, 66], textColor: 255, fontSize: 8 },
                 bodyStyles: { fontSize: 7.5, cellPadding: 2.2 },
-                head: [['Folio', 'Comunidad', 'Tipo', 'Requerimiento', 'Empresa', 'Inicio', 'Término', 'Inversión', 'Estado']],
-                body: tasks.map(t => [t.folio, t.building, t.type, t.title, t.company || '-', t.startDate || '-', t.endDate || '-', formatCLP(t.cost), t.status])
+                head: [['Folio', 'Comunidad', 'Tipo', 'Requerimiento', 'Empresa', 'Plazo', 'Inversión', 'Estado', 'Enlace']],
+                body: tasks.map(t => [t.folio, t.building, t.type, t.title, t.company || '-', `${t.startDate || '-'} a ${t.endDate || '-'}`, formatCLP(t.cost), t.status, t.link || 'QR Activo'])
+            });
+            appendPDFLinkQrAndImage(doc, {
+                publicUrl: window.location.href.split('#')[0],
+                label: 'Verificación Digital Matriz General ANDREÜ'
             });
             applyOfficialCircularStamp(doc);
             doc.save('Matriz_General_ANDREU.pdf');
@@ -1777,12 +2054,13 @@
         // =====================================================================
         // 6. MÓDULO 3: TURNOS EXTRAS
         // =====================================================================
-        function saveShiftForm(event) {
+        async function saveShiftForm(event) {
             event.preventDefault();
             const building = document.getElementById('sh-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
             const days = Number(document.getElementById('sh-days').value || 1);
             const rate = Number(document.getElementById('sh-rate').value || 0);
+            const imgObj = await readFileAsDataUrl(document.getElementById('sh-image')?.files?.[0]);
             const s = {
                 id: 'sh-' + Date.now(),
                 folio: 'TRN-' + String(state.shifts.length + 1).padStart(3, '0'),
@@ -1796,12 +2074,32 @@
                 days,
                 rate,
                 total: days * rate,
-                reason: document.getElementById('sh-reason').value.trim()
+                reason: document.getElementById('sh-reason').value.trim(),
+                link: document.getElementById('sh-link')?.value.trim() || '',
+                image: imgObj?.dataUrl || ''
             };
             state.shifts.unshift(s);
             syncCollectionToCloud();
             renderShifts();
-            showToast('Comprobante de turno registrado.');
+            showToast('Comprobante de turno registrado con QR y link público.');
+        }
+
+        function getShiftPublicPayload(s) {
+            return {
+                id: s.id,
+                t: `Comprobante Turno • ${s.folio}`,
+                f: s.folio,
+                b: s.building,
+                s: 'Autorizado',
+                d: s.reason || '',
+                l: s.link || '',
+                m: [
+                    ['Trabajador', `${s.worker} (${s.rut})`],
+                    ['Tipo Movimiento', s.type],
+                    ['Período', `${s.startDate} al ${s.endDate} (${s.days}d)`],
+                    ['Monto Total', formatCLP(s.total)]
+                ]
+            };
         }
 
         function renderShifts() {
@@ -1817,7 +2115,8 @@
                     <td class="py-2.5 px-3">${escapeHtml(s.startDate)} al ${escapeHtml(s.endDate)} (${s.days}d)</td>
                     <td class="py-2.5 px-3 text-right font-bold">${formatCLP(s.total)}</td>
                     <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="exportSingleShiftPDF('${s.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF</button>
+                        <button onclick='copyPublicShareLink(${JSON.stringify(getShiftPublicPayload(s))})' class="px-2 py-1 rounded bg-[#eef5f7] border border-[#cde0e4] text-[#2b5b66] text-[10.5px] font-bold">🔗 Link</button>
+                        <button onclick="exportSingleShiftPDF('${s.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF + QR</button>
                         <button onclick="state.shifts=state.shifts.filter(x=>x.id!=='${s.id}'); syncCollectionToCloud(); renderShifts();" class="px-2 py-1 rounded bg-red-50 text-red-700 text-[10.5px] font-bold">✕</button>
                     </td>
                 </tr>
@@ -1827,6 +2126,7 @@
         function exportSingleShiftPDF(id) {
             const s = state.shifts.find(x => x.id === id);
             if (!s) return;
+            const publicUrl = buildPublicRecordUrl(getShiftPublicPayload(s));
             const doc = createEditorialPDF('portrait', `COMPROBANTE OFICIAL • ${s.folio}`, s.building);
             doc.autoTable({
                 startY: 46,
@@ -1848,6 +2148,12 @@
                     ['MONTO TOTAL A PAGAR', formatCLP(s.total)]
                 ]
             });
+            appendPDFLinkQrAndImage(doc, {
+                publicUrl,
+                externalLink: s.link || '',
+                imageDataUrl: s.image || '',
+                label: `QR y Link Público Comprobante • ${s.folio}`
+            });
             applyOfficialCircularStamp(doc);
             doc.save(`Turno_${s.folio}_${s.worker.replace(/\s+/g, '_')}.pdf`);
         }
@@ -1864,6 +2170,7 @@
                 head: [['Folio', 'Comunidad', 'Tipo', 'Trabajador', 'RUT', 'Período', 'Días', 'Motivo', 'Total']],
                 body: list.map(s => [s.folio, s.building, s.type, s.worker, s.rut, `${s.startDate} a ${s.endDate}`, s.days, s.reason || '-', formatCLP(s.total)])
             });
+            appendPDFLinkQrAndImage(doc, { publicUrl: window.location.href.split('#')[0], label: 'Verificación Reporte Turnos ANDREÜ' });
             applyOfficialCircularStamp(doc);
             doc.save('Turnos_Extras_ANDREU.pdf');
         }
@@ -1871,10 +2178,11 @@
         // =====================================================================
         // 7. MÓDULO 4: INFORME MAYORDOMO
         // =====================================================================
-        function saveStewardForm(event) {
+        async function saveStewardForm(event) {
             event.preventDefault();
             const building = document.getElementById('st-building').value;
             if (!building || !canAccessBuilding(building)) return showToast('Seleccione una comunidad autorizada.', 'error');
+            const imgObj = await readFileAsDataUrl(document.getElementById('st-image')?.files?.[0]);
             state.stewardRecords.unshift({
                 id: 'st-' + Date.now(),
                 building,
@@ -1882,11 +2190,30 @@
                 dept: document.getElementById('st-dept').value.trim(),
                 date: document.getElementById('st-date').value,
                 amount: Number(document.getElementById('st-amount').value || 0),
-                detail: document.getElementById('st-detail').value.trim()
+                detail: document.getElementById('st-detail').value.trim(),
+                link: document.getElementById('st-link')?.value.trim() || '',
+                image: imgObj?.dataUrl || ''
             });
             syncCollectionToCloud();
             renderStewardModule();
-            showToast('Registro de mayordomo guardado.');
+            showToast('Registro de mayordomo guardado con QR y link público.');
+        }
+
+        function getStewardPublicPayload(r) {
+            return {
+                id: r.id,
+                t: `Acta Mayordomía • ${r.category}`,
+                f: r.date,
+                b: r.building,
+                s: r.category,
+                d: r.detail,
+                l: r.link || '',
+                m: [
+                    ['Unidad / Depto', r.dept],
+                    ['Fecha', r.date],
+                    ['Monto / Sanción', formatCLP(r.amount)]
+                ]
+            };
         }
 
         function renderStewardModule() {
@@ -1902,7 +2229,8 @@
                     <td class="py-2.5 px-3">${escapeHtml(r.detail)}</td>
                     <td class="py-2.5 px-3 text-right font-bold">${formatCLP(r.amount)}</td>
                     <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="exportSingleStewardPDF('${r.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF</button>
+                        <button onclick='copyPublicShareLink(${JSON.stringify(getStewardPublicPayload(r))})' class="px-2 py-1 rounded bg-[#eef5f7] border border-[#cde0e4] text-[#2b5b66] text-[10.5px] font-bold">🔗 Link</button>
+                        <button onclick="exportSingleStewardPDF('${r.id}')" class="px-2 py-1 rounded bg-[#0f2942] text-white text-[10.5px] font-bold">PDF + QR</button>
                         <button onclick="state.stewardRecords=state.stewardRecords.filter(x=>x.id!=='${r.id}'); syncCollectionToCloud(); renderStewardModule();" class="px-2 py-1 rounded bg-red-50 text-red-700 text-[10.5px] font-bold">✕</button>
                     </td>
                 </tr>
@@ -1912,6 +2240,7 @@
         function exportSingleStewardPDF(id) {
             const r = state.stewardRecords.find(x => x.id === id);
             if (!r) return;
+            const publicUrl = buildPublicRecordUrl(getStewardPublicPayload(r));
             const doc = createEditorialPDF('portrait', `ACTA INDIVIDUAL • ${r.category}`, r.building);
             doc.autoTable({
                 startY: 46,
@@ -1930,6 +2259,12 @@
                     ['Observaciones / Detalle', r.detail]
                 ]
             });
+            appendPDFLinkQrAndImage(doc, {
+                publicUrl,
+                externalLink: r.link || '',
+                imageDataUrl: r.image || '',
+                label: `QR y Link Público Acta • ${r.dept}`
+            });
             applyOfficialCircularStamp(doc);
             doc.save(`Acta_Mayordomo_${r.building.replace(/\s+/g, '_')}.pdf`);
         }
@@ -1946,6 +2281,7 @@
                 head: [['Fecha', 'Sección', 'Comunidad', 'Depto', 'Detalle', 'Monto']],
                 body: list.map(r => [r.date, r.category, r.building, r.dept, r.detail, formatCLP(r.amount)])
             });
+            appendPDFLinkQrAndImage(doc, { publicUrl: window.location.href.split('#')[0], label: 'Verificación Informe Mayordomo ANDREÜ' });
             applyOfficialCircularStamp(doc);
             doc.save('Informe_Mayordomo_ANDREU.pdf');
         }
@@ -2061,6 +2397,20 @@
         function exportSingleMeterCertPDF(id) {
             const m = state.meterReadings.find(x => x.id === id);
             if (!m) return;
+            const publicUrl = buildPublicRecordUrl({
+                id: m.id,
+                t: `Certificado Agua Caliente • Depto ${m.dept}`,
+                f: m.month,
+                b: m.building,
+                s: `${Number(m.consumption || 0).toFixed(3)} m³`,
+                m: [
+                    ['Departamento', m.dept],
+                    ['Período', m.month],
+                    ['Lectura Anterior', `${Number(m.prevReading || 0).toFixed(3)} m³`],
+                    ['Lectura Actual', `${Number(m.currReading || 0).toFixed(3)} m³`],
+                    ['Consumo Neto', `${Number(m.consumption || 0).toFixed(3)} m³`]
+                ]
+            });
             const doc = createEditorialPDF('portrait', `CERTIFICADO AGUA CALIENTE • DEPTO ${m.dept}`, m.building);
             doc.autoTable({
                 startY: 46,
@@ -2079,9 +2429,11 @@
                     ['Consumo Neto Período', `${Number(m.consumption || 0).toFixed(3)} m³`]
                 ]
             });
-            if (m.photo) {
-                try { doc.addImage(m.photo, 'JPEG', 14, doc.lastAutoTable.finalY + 6, 70, 50); } catch (e) {}
-            }
+            appendPDFLinkQrAndImage(doc, {
+                publicUrl,
+                imageDataUrl: m.photo || '',
+                label: `QR Verificación Lectura • Depto ${m.dept}`
+            });
             applyOfficialCircularStamp(doc);
             doc.save(`Certificado_AguaCaliente_${m.building.replace(/\s+/g, '_')}_Depto_${m.dept}.pdf`);
         }
@@ -2098,6 +2450,7 @@
                 head: [['Comunidad', 'Depto', 'Período', 'Anterior (m³)', 'Actual (m³)', 'Consumo (m³)']],
                 body: list.map(m => [m.building, m.dept, m.month, Number(m.prevReading).toFixed(3), Number(m.currReading).toFixed(3), Number(m.consumption).toFixed(3)])
             });
+            appendPDFLinkQrAndImage(doc, { publicUrl: window.location.href.split('#')[0], label: 'Verificación Planilla Agua Caliente ANDREÜ' });
             applyOfficialCircularStamp(doc);
             doc.save('Lecturas_Agua_Caliente_ANDREU.pdf');
         }
@@ -3190,6 +3543,10 @@
             loadStateFromLocal();
             renderBrandLogos();
             initChloeDraggable();
+
+            if (checkAndRenderPublicTaskView()) {
+                return;
+            }
 
             if (state.currentUser) {
                 const stillValid = state.users.find(u => u.username === state.currentUser.username);
