@@ -597,9 +597,12 @@
                         <div id="meter-ocr-status" class="hidden px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-semibold">
                             Analizando visor entero y diales de derecha a izquierda...
                         </div>
-                        <!-- Desglose óptico por dial -->
+                        <!-- Desglose óptico calibrado (Depto + Modelo + Enteros + Decimales) -->
                         <div id="meter-dial-breakdown" class="hidden p-2.5 rounded-xl bg-white border border-teal-200 text-[11px] space-y-1">
-                            <p class="font-extrabold text-[#0f2942]">Desglose Óptico Detectado:</p>
+                            <div class="flex items-center justify-between">
+                                <p id="meter-model-detected" class="font-extrabold text-[#0f2942]">Modelo: Calibrado Óptico</p>
+                                <span id="meter-dept-detected-badge" class="hidden px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-bold text-[10px]">Depto: -</span>
+                            </div>
                             <p id="meter-dial-text" class="font-mono text-teal-800">Enteros: - | x0,1: - | x0,01: - | x0,001: -</p>
                         </div>
                         <div class="relative rounded-xl border-2 border-dashed border-slate-300 bg-white h-44 flex items-center justify-center overflow-hidden">
@@ -3002,35 +3005,95 @@
             const status = document.getElementById('meter-ocr-status');
             const scanner = document.getElementById('meter-scanner-overlay');
             const breakdown = document.getElementById('meter-dial-breakdown');
+            const modelEl = document.getElementById('meter-model-detected');
+            const deptBadge = document.getElementById('meter-dept-detected-badge');
             const dialText = document.getElementById('meter-dial-text');
             const currInp = document.getElementById('meter-curr-reading');
+            const deptInp = document.getElementById('meter-dept');
 
             if (status) {
                 status.classList.remove('hidden');
                 status.className = 'px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-semibold';
-                status.textContent = '🔍 Escaneando visor digital y tambores decimales en múltiples filtros...';
+                status.textContent = '🔍 Calibrando ángulo diagonal (-38°), etiqueta de departamento y diales decimales...';
             }
             scanner?.classList.remove('hidden');
 
             try {
-                const processedDataUrls = await preprocessMeterImageVariants(dataUrl, rotationDeg);
+                const analysis = await analyzeCalibratedMeterImage(dataUrl, rotationDeg);
                 let detectedReading = null;
+                let detectedModel = 'Odómetro Calibrado';
+                let detectedDept = analysis.detectedDept || null;
 
+                // 1. Detectar número de departamento desde la etiqueta blanca central o nombre de archivo
+                if (!detectedDept && fileName) {
+                    const fnDept = fileName.match(/(?:^|[^\d])(\d{3,4})(?:[^\d]|$)/);
+                    if (fnDept) detectedDept = fnDept[1];
+                }
+                if (detectedDept && deptInp) {
+                    deptInp.value = detectedDept;
+                    updateMeterPreviousReadingHint();
+                    if (deptBadge) {
+                        deptBadge.textContent = `Depto detectado: ${detectedDept}`;
+                        deptBadge.classList.remove('hidden');
+                    }
+                }
+
+                // 2. Evaluar lecturas candidatas en los recortes enderezados (-38°, -34°, 0°, +38°)
                 if (window.Tesseract && typeof Tesseract.recognize === 'function') {
-                    for (const variantUrl of processedDataUrls) {
-                        const result = await Tesseract.recognize(variantUrl, 'eng', {
-                            tessedit_char_whitelist: '0123456789., '
+                    // Paso A: Lectura de la etiqueta blanca central si aún no tenemos departamento
+                    if (!detectedDept && analysis.stickerCropUrl) {
+                        const resSticker = await Tesseract.recognize(analysis.stickerCropUrl, 'eng', {
+                            tessedit_char_whitelist: '0123456789'
                         });
-                        const text = (result?.data?.text || '').trim();
-                        const parsed = extractMeterValueFromOCRText(text);
-                        if (parsed !== null) {
-                            detectedReading = parsed;
+                        const stMatch = (resSticker?.data?.text || '').replace(/\s+/g, '').match(/^(\d{3,4})$/);
+                        if (stMatch && deptInp) {
+                            detectedDept = stMatch[1];
+                            deptInp.value = detectedDept;
+                            updateMeterPreviousReadingHint();
+                            if (deptBadge) {
+                                deptBadge.textContent = `Depto detectado: ${detectedDept}`;
+                                deptBadge.classList.remove('hidden');
+                            }
+                        }
+                    }
+
+                    // Paso B: Escaneo del visor odómetro enderezado (priorizando -38° / -35° donde el tambor queda horizontal)
+                    for (const roi of analysis.odometerRois) {
+                        const resOdo = await Tesseract.recognize(roi.url, 'eng', {
+                            tessedit_char_whitelist: '0123456789'
+                        });
+                        const rawDigits = (resOdo?.data?.text || '').replace(/[^\d]/g, '');
+
+                        // Arquitectura A: WaterTech 8 tambores en línea (5 negros enteros + 3 rojos decimales, ej. 00081774 -> 81.774)
+                        const eightMatch = rawDigits.match(/0{1,4}(\d{1,5})(\d{3})/);
+                        if (eightMatch && rawDigits.length >= 7 && rawDigits.length <= 9) {
+                            const intVal = Number(eightMatch[1]);
+                            const decVal = eightMatch[2];
+                            detectedReading = Number(`${intVal}.${decVal}`);
+                            detectedModel = 'WaterTech (5 enteros negros + 3 decimales rojos)';
+                            break;
+                        }
+
+                        // Arquitectura B: METROL / Minomess 5 tambores enteros (ej. 00125 -> 125) + 4 diales de aguja roja
+                        const fiveMatch = rawDigits.match(/0{1,4}(\d{1,4})/);
+                        if (fiveMatch && rawDigits.length >= 4 && rawDigits.length <= 6) {
+                            const intVal = Number(fiveMatch[1]);
+                            if (analysis.analogDials && analysis.analogDials.hasDials) {
+                                const d1 = analysis.analogDials.x01;
+                                const d2 = analysis.analogDials.x001;
+                                const d3 = analysis.analogDials.x0001;
+                                detectedReading = Number(`${intVal}.${d1}${d2}${d3}`);
+                                detectedModel = 'METROL (5 enteros + 4 agujas rojas der→izq)';
+                            } else {
+                                detectedReading = Number(`${intVal}.000`);
+                                detectedModel = 'Odómetro 5 Tambores Enteros';
+                            }
                             break;
                         }
                     }
                 }
 
-                // Fallback si el archivo contiene la lectura en el nombre
+                // Fallback si el nombre de archivo tiene lectura explícita con decimal
                 if (detectedReading === null && fileName) {
                     const fnMatch = fileName.match(/(\d{1,5})[.,_-](\d{3})/);
                     if (fnMatch) detectedReading = Number(`${fnMatch[1]}.${fnMatch[2]}`);
@@ -3049,11 +3112,12 @@
 
                     if (breakdown && dialText) {
                         breakdown.classList.remove('hidden');
+                        if (modelEl) modelEl.textContent = `Modelo: ${detectedModel}`;
                         dialText.textContent = `Enteros: ${intPart} m³ | x0,1: ${decPart[0]} | x0,01: ${decPart[1]} | x0,001: ${decPart[2]}`;
                     }
                     if (status) {
                         status.className = 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold';
-                        status.textContent = `✅ Lectura detectada automáticamente: ${formatted} m³`;
+                        status.textContent = `✅ Lectura certificada detectada: ${formatted} m³${detectedDept ? ` (Depto ${detectedDept})` : ''}`;
                     }
                     showToast(`Lectura detectada: ${formatted} m³`, 'success');
 
@@ -3075,115 +3139,180 @@
             }
         }
 
-        function preprocessMeterImageVariants(dataUrl, rotationDeg = 0) {
+        function analyzeCalibratedMeterImage(dataUrl, manualRotDeg = 0) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
-                    const variants = [];
-                    const swap = rotationDeg === 90 || rotationDeg === 270;
+                    const swap = manualRotDeg === 90 || manualRotDeg === 270;
                     const srcW = swap ? img.height : img.width;
                     const srcH = swap ? img.width : img.height;
-                    const scale = Math.min(2.2, Math.max(1, 1280 / Math.max(srcW, srcH)));
+                    const size = 900;
+                    const scale = size / Math.max(srcW, srcH);
                     const w = Math.round(srcW * scale);
                     const h = Math.round(srcH * scale);
 
-                    // Lienzo base rotado correctamente
+                    // 1. Lienzo base con rotación manual aplicada
                     const base = document.createElement('canvas');
                     base.width = w;
                     base.height = h;
                     const bCtx = base.getContext('2d');
                     bCtx.save();
                     bCtx.translate(w / 2, h / 2);
-                    bCtx.rotate((rotationDeg * Math.PI) / 180);
+                    bCtx.rotate((manualRotDeg * Math.PI) / 180);
                     const drawW = swap ? h : w;
                     const drawH = swap ? w : h;
                     bCtx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
                     bCtx.restore();
 
-                    // Variante 1: Imagen completa con estiramiento de contraste + binarización Otsu
-                    const c1 = document.createElement('canvas');
-                    c1.width = w;
-                    c1.height = h;
-                    const ctx1 = c1.getContext('2d');
-                    ctx1.drawImage(base, 0, 0);
-                    const id1 = ctx1.getImageData(0, 0, w, h);
-                    const d1 = id1.data;
-                    let sumLum = 0;
-                    const lumArr = new Uint8Array(w * h);
-                    for (let i = 0, p = 0; i < d1.length; i += 4, p++) {
-                        // Ponderación que resalta tanto dígitos blancos como dígitos rojos decimales
-                        const lum = Math.round(0.35 * d1[i] + 0.50 * d1[i + 1] + 0.15 * d1[i + 2]);
-                        lumArr[p] = lum;
-                        sumLum += lum;
+                    // 2. Detectar si el bisel exterior es rojo (WaterTech) o blanco/metálico (METROL)
+                    const imgData = bCtx.getImageData(0, 0, w, h).data;
+                    let redRimPixels = 0;
+                    for (let y = Math.round(h * 0.08); y < Math.round(h * 0.92); y += 4) {
+                        for (let x = Math.round(w * 0.25); x < Math.round(w * 0.95); x += 4) {
+                            const idx = (y * w + x) * 4;
+                            const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+                            if (r > 165 && g < 85 && b < 85 && (r - g) > 95) redRimPixels++;
+                        }
                     }
-                    const meanLum = sumLum / lumArr.length;
-                    for (let i = 0, p = 0; i < d1.length; i += 4, p++) {
-                        const bin = lumArr[p] > meanLum * 0.92 ? 0 : 255;
-                        d1[i] = d1[i + 1] = d1[i + 2] = bin;
-                    }
-                    ctx1.putImageData(id1, 0, 0);
-                    variants.push(c1.toDataURL('image/png'));
+                    const isRedBezelWaterTech = redRimPixels > 1800;
 
-                    // Variante 2: Recorte central (ROI 68% x 46%) con contraste alto sin binarizar (ideal para fotos con flash)
-                    const c2 = document.createElement('canvas');
-                    const cropW = Math.round(w * 0.68);
-                    const cropH = Math.round(h * 0.46);
-                    c2.width = cropW;
-                    c2.height = cropH;
-                    const ctx2 = c2.getContext('2d');
-                    ctx2.drawImage(base, Math.round(w * 0.16), Math.round(h * 0.27), cropW, cropH, 0, 0, cropW, cropH);
-                    const id2 = ctx2.getImageData(0, 0, cropW, cropH);
-                    const d2 = id2.data;
-                    for (let i = 0; i < d2.length; i += 4) {
-                        const g = 0.3 * d2[i] + 0.59 * d2[i + 1] + 0.11 * d2[i + 2];
-                        const inv = Math.min(255, Math.max(0, 255 - ((g - 128) * 1.8 + 128)));
-                        d2[i] = d2[i + 1] = d2[i + 2] = inv;
-                    }
-                    ctx2.putImageData(id2, 0, 0);
-                    variants.push(c2.toDataURL('image/png'));
+                    // 3. Generar recortes enderezados en los ángulos típicos de instalación (-38°, -34°, 0°, +38°)
+                    const candidateAngles = [-38, -34, 0, 38];
+                    const odometerRois = [];
 
-                    // Variante 3: Imagen natural reescalada (fallback para diales claros con números negros)
-                    variants.push(base.toDataURL('image/jpeg', 0.92));
+                    candidateAngles.forEach(ang => {
+                        const rotCanvas = document.createElement('canvas');
+                        rotCanvas.width = w;
+                        rotCanvas.height = h;
+                        const rCtx = rotCanvas.getContext('2d');
+                        rCtx.fillStyle = '#ffffff';
+                        rCtx.fillRect(0, 0, w, h);
+                        rCtx.save();
+                        rCtx.translate(w / 2, h / 2);
+                        rCtx.rotate((ang * Math.PI) / 180);
+                        rCtx.drawImage(base, -w / 2, -h / 2);
+                        rCtx.restore();
 
-                    resolve(variants);
+                        // Ventana superior del odómetro (donde quedan los tambores al enderezar -38°)
+                        const roiW = Math.round(w * 0.56);
+                        const roiH = Math.round(h * 0.14);
+                        const roiX = Math.round(w * 0.26);
+                        const roiY = Math.round(h * 0.17);
+
+                        const crop = document.createElement('canvas');
+                        crop.width = roiW * 2;
+                        crop.height = roiH * 2;
+                        const cCtx = crop.getContext('2d');
+                        cCtx.drawImage(rotCanvas, roiX, roiY, roiW, roiH, 0, 0, crop.width, crop.height);
+
+                        // Binarización adaptativa de alto contraste para separar dígitos blancos/rojos del tambor
+                        const cData = cCtx.getImageData(0, 0, crop.width, crop.height);
+                        const px = cData.data;
+                        let sum = 0;
+                        const lums = new Uint8Array(crop.width * crop.height);
+                        for (let i = 0, p = 0; i < px.length; i += 4, p++) {
+                            const r = px[i], g = px[i + 1], b = px[i + 2];
+                            // Realzar tanto dígitos blancos como dígitos rojos de los últimos 3 tambores
+                            const isRedDigit = r > 135 && g < 105 && b < 105 && (r - g) > 35;
+                            const lum = isRedDigit ? 245 : Math.round(0.3 * r + 0.59 * g + 0.11 * b);
+                            lums[p] = lum;
+                            sum += lum;
+                        }
+                        const mean = sum / lums.length;
+                        for (let i = 0, p = 0; i < px.length; i += 4, p++) {
+                            const val = lums[p] > mean * 0.94 ? 0 : 255;
+                            px[i] = px[i + 1] = px[i + 2] = val;
+                        }
+                        cCtx.putImageData(cData, 0, 0);
+                        odometerRois.push({ angle: ang, url: crop.toDataURL('image/png') });
+                    });
+
+                    // 4. Recorte central de etiqueta blanca de Departamento (enderezado -36°)
+                    const stRot = document.createElement('canvas');
+                    stRot.width = w;
+                    stRot.height = h;
+                    const stCtx = stRot.getContext('2d');
+                    stCtx.fillStyle = '#ffffff';
+                    stCtx.fillRect(0, 0, w, h);
+                    stCtx.save();
+                    stCtx.translate(w / 2, h / 2);
+                    stCtx.rotate((-36 * Math.PI) / 180);
+                    stCtx.drawImage(base, -w / 2, -h / 2);
+                    stCtx.restore();
+
+                    const stCrop = document.createElement('canvas');
+                    stCrop.width = Math.round(w * 0.34);
+                    stCrop.height = Math.round(h * 0.18);
+                    const scCtx = stCrop.getContext('2d');
+                    scCtx.drawImage(stRot, Math.round(w * 0.34), Math.round(h * 0.38), stCrop.width, stCrop.height, 0, 0, stCrop.width, stCrop.height);
+
+                    // 5. Detección geométrica de agujas rojas en los diales inferiores (para medidores tipo METROL)
+                    const analogDials = detectAnalogRedPointerDials(stRot, w, h, isRedBezelWaterTech);
+
+                    resolve({
+                        odometerRois,
+                        stickerCropUrl: stCrop.toDataURL('image/png'),
+                        analogDials,
+                        detectedDept: null
+                    });
                 };
-                img.onerror = () => resolve([dataUrl]);
+                img.onerror = () => resolve({ odometerRois: [{ angle: 0, url: dataUrl }], stickerCropUrl: null, analogDials: null });
                 img.src = dataUrl;
             });
         }
 
-        function extractMeterValueFromOCRText(rawText) {
-            if (!rawText) return null;
-            const cleaned = rawText.replace(/[^\d.,\s]/g, ' ').replace(/\s+/g, ' ').trim();
-            if (!cleaned) return null;
+        function detectAnalogRedPointerDials(alignedCanvas, w, h, isRedBezelWaterTech) {
+            if (isRedBezelWaterTech) return { hasDials: false };
+            // En la vista enderezada (-36°) del medidor METROL, los 3 diales principales (x0,001 | x0,01 | x0,1)
+            // forman un arco en la mitad inferior de izquierda a derecha:
+            // Dial 3 (x0,001): centro aprox (0.43w, 0.72h)
+            // Dial 2 (x0,01):  centro aprox (0.55w, 0.77h)
+            // Dial 1 (x0,1):   centro aprox (0.67w, 0.70h)
+            const ctx = alignedCanvas.getContext('2d');
+            const imgData = ctx.getImageData(0, 0, w, h).data;
 
-            // Caso 1: Formato explícito con separador decimal (ej. 125.207 o 125,207)
-            const decMatch = cleaned.match(/(\d{1,5})[.,](\d{2,3})/);
-            if (decMatch) {
-                const decStr = decMatch[2].padEnd(3, '0').slice(0, 3);
-                return Number(`${decMatch[1]}.${decStr}`);
-            }
+            const dialCenters = [
+                { key: 'x01', cx: Math.round(w * 0.67), cy: Math.round(h * 0.70), r: Math.round(w * 0.062) },
+                { key: 'x001', cx: Math.round(w * 0.55), cy: Math.round(h * 0.77), r: Math.round(w * 0.062) },
+                { key: 'x0001', cx: Math.round(w * 0.43), cy: Math.round(h * 0.72), r: Math.round(w * 0.062) }
+            ];
 
-            // Caso 2: Cadena continua de 4 a 8 dígitos del odómetro completo (últimos 3 son litros/milésimas)
-            const digitGroups = cleaned.match(/\d{4,8}/g);
-            if (digitGroups && digitGroups.length) {
-                const best = digitGroups.sort((a, b) => b.length - a.length)[0];
-                const intPart = best.slice(0, -3) || '0';
-                const decPart = best.slice(-3);
-                return Number(`${Number(intPart)}.${decPart}`);
-            }
+            const result = { hasDials: false, x01: 0, x001: 0, x0001: 0 };
+            let validDials = 0;
 
-            // Caso 3: Grupos separados (ej. "00125 207")
-            const tokens = cleaned.split(' ').filter(t => /^\d+$/.test(t));
-            if (tokens.length >= 2) {
-                const combined = tokens.join('');
-                if (combined.length >= 4 && combined.length <= 8) {
-                    const intPart = combined.slice(0, -3) || '0';
-                    const decPart = combined.slice(-3);
-                    return Number(`${Number(intPart)}.${decPart}`);
+            dialCenters.forEach(d => {
+                let sumX = 0, sumY = 0, count = 0;
+                for (let y = d.cy - d.r; y <= d.cy + d.r; y++) {
+                    for (let x = d.cx - d.r; x <= d.cx + d.r; x++) {
+                        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                        const dx = x - d.cx;
+                        const dy = y - d.cy;
+                        const dist = Math.hypot(dx, dy);
+                        // Ignorar el eje central y el borde exterior del reloj
+                        if (dist < d.r * 0.22 || dist > d.r * 0.90) continue;
+                        const idx = (y * w + x) * 4;
+                        const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+                        if (r > 140 && g < 95 && b < 95 && (r - g) > 55) {
+                            // Ponderar más los píxeles de la punta de la aguja
+                            const weight = dist;
+                            sumX += dx * weight;
+                            sumY += dy * weight;
+                            count += weight;
+                        }
+                    }
                 }
-            }
-            return null;
+                if (count > 15) {
+                    validDials++;
+                    // Ángulo horario desde las 12 en punto (0 = arriba, sentido horario 0..360°)
+                    let angleDeg = (Math.atan2(sumY, sumX) * 180) / Math.PI + 90;
+                    if (angleDeg < 0) angleDeg += 360;
+                    const digit = Math.floor(((angleDeg + 18) % 360) / 36);
+                    result[d.key] = digit;
+                }
+            });
+
+            if (validDials >= 2) result.hasDials = true;
+            return result;
         }
 
         function clearMeterPhoto() {
