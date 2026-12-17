@@ -197,46 +197,48 @@
                 <!-- Acciones Rápidas y Controles Exclusivos Superadmin -->
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button onclick="openCatalogsModal()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold">
-                        📚 Catálogos
-                    </button>
-                    <button onclick="openBuildingsModal()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f2942] text-xs font-extrabold">
-                        🏢 Comunidades
-                    </button>
-                    <button onclick="openUsersModal()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f2942] text-xs font-extrabold">
-                        👥 Usuarios
-                    </button>
-                    <button onclick="document.getElementById('modal-brand').classList.remove('hidden')" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f2942] text-xs font-extrabold">
-                        🏛️ Logo y Timbre
-                    </button>
-                    <button onclick="downloadBackupJSON()" class="superadmin-only hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                        💾 JSON
-                    </button>
-                    <label class="superadmin-only hidden px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">
-                        📂 Cargar <input type="file" accept=".json" onchange="loadBackupJSON(event)" class="hidden">
-                    </label>
-                    <button onclick="exportStandaloneHTML()" class="superadmin-only hidden px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold">
-                        ⬇️ HTML
-                    </button>
-                    <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
-                        Salir
-                    </button>
-                </div>
-            </div>
-
-            <!-- Navegación de los 11 Módulos -->
+            <!-- Navegación de los 13 Módulos -->
             <nav class="bg-slate-50 border-t border-slate-200">
-                <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <button onclick="switchMainView('matrix')" data-view="matrix" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold shadow-sm">1. Matriz Trabajos</button>
-                    <button onclick="switchMainView('dashboard')" data-view="dashboard" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">2. Dashboard & Gantt</button>
-                    <button onclick="switchMainView('shifts')" data-view="shifts" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">3. Turnos Extras</button>
-                    <button onclick="switchMainView('steward')" data-view="steward" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">4. Informe Mayordomo</button>
-                    <button onclick="switchMainView('meters')" data-view="meters" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">5. Agua Caliente (OCR)</button>
-                    <button onclick="switchMainView('audit')" data-view="audit" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">6. Auditoría Consumos</button>
-                    <button onclick="switchMainView('holidays')" data-view="holidays" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">7. Feriados Chile</button>
-                    <button onclick="switchMainView('supplies')" data-view="supplies" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">8. Insumos</button>
-                    <button onclick="switchMainView('stafflog')" data-view="stafflog" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">9. Bitácora & Amonest.</button>
-                    <button onclick="switchMainView('vacations')" data-view="vacations" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">10. Vacaciones</button>
-                    <button onclick="switchMainView('staffprofiles')" data-view="staffprofiles" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">11. Ficha Personal & Organigrama</button>
+                <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2">
+                    <!-- Selector rápido desplegable -->
+                    <select id="nav-quick-select" onchange="switchMainView(this.value)" title="Saltar directamente a una sección" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-[#0f2942] text-xs font-extrabold shadow-sm outline-none focus:border-[#569ba8]">
+                        <option value="matrix">1. Matriz Trabajos</option>
+                        <option value="dashboard">2. Dashboard & Gantt</option>
+                        <option value="shifts">3. Turnos Extras</option>
+                        <option value="steward">4. Informe Mayordomo</option>
+                        <option value="meters">5. Agua Caliente (OCR)</option>
+                        <option value="audit">6. Auditoría Consumos</option>
+                        <option value="holidays">7. Feriados Chile</option>
+                        <option value="supplies">8. Insumos</option>
+                        <option value="stafflog">9. Bitácora & Amonest.</option>
+                        <option value="vacations">10. Vacaciones</option>
+                        <option value="staffprofiles">11. Ficha Personal & Organigrama</option>
+                        <option value="documents">12. Documentos & Certificados</option>
+                        <option value="templates">13. Formatos Tipo & Ley 21.442</option>
+                    </select>
+
+                    <!-- Flecha Izquierda -->
+                    <button type="button" onclick="scrollNavTabs(-260)" title="Ver pestañas anteriores" class="shrink-0 w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0f2942] font-black text-sm shadow-sm flex items-center justify-center">‹</button>
+
+                    <!-- Tira de Pestañas con scroll suave -->
+                    <div id="nav-tabs-strip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
+                        <button onclick="switchMainView('matrix')" data-view="matrix" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold shadow-sm">1. Matriz Trabajos</button>
+                        <button onclick="switchMainView('dashboard')" data-view="dashboard" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">2. Dashboard & Gantt</button>
+                        <button onclick="switchMainView('shifts')" data-view="shifts" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">3. Turnos Extras</button>
+                        <button onclick="switchMainView('steward')" data-view="steward" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">4. Informe Mayordomo</button>
+                        <button onclick="switchMainView('meters')" data-view="meters" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">5. Agua Caliente (OCR)</button>
+                        <button onclick="switchMainView('audit')" data-view="audit" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">6. Auditoría Consumos</button>
+                        <button onclick="switchMainView('holidays')" data-view="holidays" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">7. Feriados Chile</button>
+                        <button onclick="switchMainView('supplies')" data-view="supplies" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">8. Insumos</button>
+                        <button onclick="switchMainView('stafflog')" data-view="stafflog" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">9. Bitácora & Amonest.</button>
+                        <button onclick="switchMainView('vacations')" data-view="vacations" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">10. Vacaciones</button>
+                        <button onclick="switchMainView('staffprofiles')" data-view="staffprofiles" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">11. Ficha Personal & Organigrama</button>
+                        <button onclick="switchMainView('documents')" data-view="documents" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">12. Documentos & Certificados</button>
+                        <button onclick="switchMainView('templates')" data-view="templates" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold">13. Formatos Tipo & Ley 21.442</button>
+                    </div>
+
+                    <!-- Flecha Derecha -->
+                    <button type="button" onclick="scrollNavTabs(260)" title="Ver más pestañas" class="shrink-0 w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0f2942] font-black text-sm shadow-sm flex items-center justify-center">›</button>
                 </div>
             </nav>
         </header>
@@ -808,56 +810,414 @@
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- =====================================================================
-         3. MODALES DE GESTIÓN (CATÁLOGOS, COMUNIDADES, USUARIOS Y LOGO)
-    ====================================================================== -->
-    <!-- Modal Catálogos Maestros -->
-    <div id="modal-catalogs" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-black text-[#0f2942]">📚 Gestor de Catálogos Maestros (Auto-Aprendidos y Manuales)</h3>
-                <button onclick="document.getElementById('modal-catalogs').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-extrabold">✕ Cerrar</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Categorías -->
-                <div class="space-y-2.5">
-                    <p class="text-xs font-black text-[#0f2942] uppercase">Categorías de Trabajos</p>
-                    <div class="flex gap-1.5">
-                        <input type="text" id="new-catalog-category" placeholder="Nueva categoría..." class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
-                        <button onclick="addCatalogCategory()" class="px-3 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+</button>
+            <!-- ================= MÓDULO 12: DOCUMENTOS OFICIALES Y CERTIFICADOS ================= -->
+            <section id="view-documents" class="module-panel hidden space-y-6">
+                <!-- Sección A: Recibos de Aguinaldo (Fiestas Patrias / Navideño) -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">12A. Recibos de Aguinaldo (Fiestas Patrias y Navideño)</h2>
+                            <p class="text-xs text-slate-500">Para recolectores de basura y reciclaje (plástico, cartón, vidrio) con datos de la comunidad, receptor, empresa, fecha y timbre aprobado.</p>
+                        </div>
+                        <button onclick="exportAguinaldosGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global Aguinaldos</button>
                     </div>
-                    <div id="catalog-categories-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+
+                    <form onsubmit="saveAguinaldoForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Comunidad *</label>
+                            <select id="ag-building" onchange="autofillCommunityMeta('ag-building', 'ag-comm-rut', 'ag-comm-address')" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">RUT Comunidad</label>
+                            <input type="text" id="ag-comm-rut" placeholder="Ej: 65.123.456-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Dirección Comunidad</label>
+                            <input type="text" id="ag-comm-address" placeholder="Dirección y Comuna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tipo de Aguinaldo *</label>
+                            <select id="ag-occasion" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Aguinaldo Fiestas Patrias">Aguinaldo Fiestas Patrias</option>
+                                <option value="Aguinaldo Navideño">Aguinaldo Navideño</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Servicio / Rubro *</label>
+                            <select id="ag-service" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Recolector de Basura">Recolector de Basura</option>
+                                <option value="Reciclaje Plástico">Reciclaje Plástico</option>
+                                <option value="Reciclaje Cartón">Reciclaje Cartón</option>
+                                <option value="Reciclaje Vidrio">Reciclaje Vidrio</option>
+                                <option value="Reciclaje Integral (Plástico/Cartón/Vidrio)">Reciclaje Integral (Plástico/Cartón/Vidrio)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre de Quien Recibe *</label>
+                            <input type="text" id="ag-recipient" list="dl-workers" oninput="autofillWorkerDetails(this.value, 'ag-recipient-rut', null, null)" required placeholder="Nombre completo..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">RUT Quien Recibe *</label>
+                            <input type="text" id="ag-recipient-rut" required placeholder="12.345.678-9" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Empresa *</label>
+                            <input type="text" id="ag-company" list="dl-companies" required placeholder="Ej: Dimensión S.A. / Municipal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Monto ($ CLP) *</label>
+                            <input type="number" id="ag-amount" min="0" value="20000" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Fecha Emisión *</label>
+                            <input type="date" id="ag-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold shadow">
+                                + Emitir Recibo PDF
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                    <th class="p-3">Folio / Comunidad</th>
+                                    <th class="p-3">Aguinaldo / Servicio</th>
+                                    <th class="p-3">Receptor (RUT)</th>
+                                    <th class="p-3">Empresa</th>
+                                    <th class="p-3">Monto / Fecha</th>
+                                    <th class="p-3">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aguinaldos-table-body"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <!-- Empresas / Proveedores -->
-                <div class="space-y-2.5">
-                    <p class="text-xs font-black text-[#0f2942] uppercase">Empresas / Proveedores</p>
-                    <div class="space-y-1.5">
-                        <input type="text" id="new-catalog-company-name" placeholder="Razón Social..." class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
-                        <div class="flex gap-1">
-                            <input type="text" id="new-catalog-company-cat" placeholder="Rubro" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
-                            <input type="text" id="new-catalog-company-rut" placeholder="RUT" class="w-24 px-2 py-1.5 rounded-xl border border-slate-300 text-xs">
-                            <button onclick="addCatalogCompany()" class="px-3 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+</button>
+
+                <!-- Sección B: Certificados de Residencia -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">12B. Certificados de Residencia por Comunidad</h2>
+                            <p class="text-xs text-slate-500">Emisión automática con datos del residente, datos de la comunidad (nombre, RUT y dirección), fecha y timbre oficial de la administración.</p>
+                        </div>
+                        <button onclick="exportResidenceCertsGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global Certificados</button>
+                    </div>
+
+                    <form onsubmit="saveResidenceCertForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Comunidad *</label>
+                            <select id="rc-building" onchange="autofillCommunityMeta('rc-building', 'rc-comm-rut', 'rc-comm-address')" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">RUT Comunidad</label>
+                            <input type="text" id="rc-comm-rut" placeholder="Ej: 65.123.456-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Dirección Comunidad</label>
+                            <input type="text" id="rc-comm-address" placeholder="Dirección y Comuna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre del Residente *</label>
+                            <input type="text" id="rc-name" required placeholder="Nombre completo..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">RUT / Pasaporte *</label>
+                            <input type="text" id="rc-rut" required placeholder="12.345.678-9" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Depto / Casa *</label>
+                            <input type="text" id="rc-unit" required placeholder="Ej: Depto 805" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Calidad</label>
+                            <select id="rc-quality" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Copropietario/a">Copropietario/a</option>
+                                <option value="Arrendatario/a">Arrendatario/a</option>
+                                <option value="Residente Autorizado/a">Residente Autorizado/a</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Fecha Emisión *</label>
+                            <input type="date" id="rc-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Fines / Observación (Opcional)</label>
+                            <input type="text" id="rc-purpose" placeholder="Ej: Para ser presentado ante trámites bancarios / municipales" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold shadow">
+                                + Emitir Certificado PDF
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                    <th class="p-3">Folio / Comunidad</th>
+                                    <th class="p-3">Residente (RUT)</th>
+                                    <th class="p-3">Unidad / Calidad</th>
+                                    <th class="p-3">Fecha Emisión</th>
+                                    <th class="p-3">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="residence-certs-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= MÓDULO 13: FORMATOS TIPO Y NOTIFICACIONES LEY 21.442 ================= -->
+            <section id="view-templates" class="module-panel hidden space-y-6">
+                <!-- Sección A: Repositorio de Documentos de Formatos Tipo -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">13A. Biblioteca de Documentos y Formatos Tipo</h2>
+                            <p class="text-xs text-slate-500">Guarda y reutiliza plantillas institucionales, reglamentos, actas, comunicados y formularios tipo por comunidad o generales.</p>
+                        </div>
+                        <button onclick="exportTemplateLibraryGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Catálogo Formatos</button>
+                    </div>
+
+                    <form onsubmit="saveTemplateDocForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Comunidad / Alcance</label>
+                            <select id="tpl-building" data-include-all="true" class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Categoría *</label>
+                            <select id="tpl-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Reglamento / Protocolo">Reglamento / Protocolo</option>
+                                <option value="Carta / Comunicado">Carta / Comunicado</option>
+                                <option value="Acta / Asamblea">Acta / Asamblea</option>
+                                <option value="Contrato / Anexo">Contrato / Anexo</option>
+                                <option value="Formulario Operativo">Formulario Operativo</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre del Formato Tipo *</label>
+                            <input type="text" id="tpl-title" required placeholder="Ej: Protocolo de Mudanzas y Uso de Ascensor de Carga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Enlace Drive / Archivo (URL opcional)</label>
+                            <input type="url" id="tpl-link" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Contenido Base / Descripción *</label>
+                            <input type="text" id="tpl-content" required placeholder="Texto base o indicaciones de uso del formato..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-4 flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold shadow">
+                                + Guardar Formato Tipo
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                    <th class="p-3">Formato / Alcance</th>
+                                    <th class="p-3">Categoría</th>
+                                    <th class="p-3">Descripción / Contenido Base</th>
+                                    <th class="p-3">Fecha</th>
+                                    <th class="p-3">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="template-docs-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sección B: Avisos y Notificaciones Ley N° 21.442 (Cortesía o Multa UF / UTM) -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">13B. Avisos y Notificaciones Ley N° 21.442 (Cortesía o Multa UF / UTM)</h2>
+                            <p class="text-xs text-slate-500">Emisión de notificaciones formales a residentes por uso indebido de estacionamientos, gárgolas, ruidos molestos y otras causales cotidianas con timbre oficial.</p>
+                        </div>
+                        <button onclick="exportLawNoticesGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global Notificaciones</button>
+                    </div>
+
+                    <form onsubmit="saveLawNoticeForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Comunidad *</label>
+                            <select id="ln-building" onchange="autofillCommunityMeta('ln-building', 'ln-comm-rut', 'ln-comm-address')" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">RUT Comunidad</label>
+                            <input type="text" id="ln-comm-rut" placeholder="Ej: 65.123.456-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Dirección Comunidad</label>
+                            <input type="text" id="ln-comm-address" placeholder="Dirección y Comuna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">N° Inmueble / Depto *</label>
+                            <input type="text" id="ln-unit" required placeholder="Ej: Depto 805 / Casa 12" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre Residente (Opcional)</label>
+                            <input type="text" id="ln-resident" placeholder="Copropietario / Arrendatario" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tipo de Notificación *</label>
+                            <select id="ln-sanction-type" onchange="toggleLawNoticeFineFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Aviso de Cortesía">Aviso de Cortesía (Preventivo)</option>
+                                <option value="Multa en UF">Multa en UF</option>
+                                <option value="Multa en UTM">Multa en UTM</option>
+                            </select>
+                        </div>
+                        <div id="ln-fine-amount-wrap" class="hidden">
+                            <label class="block text-[11px] font-bold text-rose-600 uppercase mb-1">Monto Multa (UF / UTM) *</label>
+                            <input type="number" step="0.01" min="0" id="ln-fine-amount" placeholder="Ej: 1.5 o 2" class="w-full px-3 py-2 rounded-xl border-2 border-rose-300 bg-rose-50/40 text-xs font-extrabold text-rose-800">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Causal de Infracción (Ley N° 21.442) *</label>
+                            <select id="ln-cause" onchange="autofillLawNoticeDetail()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="Uso indebido de estacionamiento privado (escombros, herramientas u otros enseres)">Estacionamiento privado con escombros, herramientas u otros</option>
+                                <option value="Uso indebido de gárgolas, terrazas o caída de agua/objetos">Uso indebido de gárgolas, terrazas o caída de agua</option>
+                                <option value="Ruidos molestos fuera de horario permitido">Ruidos molestos fuera de horario permitido</option>
+                                <option value="Tenencia irresponsable de mascotas en áreas comunes">Tenencia irresponsable de mascotas (sin correa / desechos)</option>
+                                <option value="Basura o escombros depositados en lugares no habilitados">Basura o escombros en lugares no habilitados</option>
+                                <option value="Mudanza o remodelación sin autorización previa">Mudanza o trabajos fuera de horario / sin autorización</option>
+                                <option value="Estacionamiento en lugar no asignado o de visitas">Uso indebido de estacionamiento de visitas o ajeno</option>
+                                <option value="Otra infracción al Reglamento de Copropiedad">Otra infracción cotidiana al Reglamento</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Fecha Emisión *</label>
+                            <input type="date" id="ln-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Foto Evidencia (Opcional)</label>
+                            <input type="file" id="ln-image" accept="image/*" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Detalle de los Hechos y Solicitud *</label>
+                            <input type="text" id="ln-detail" required placeholder="Describe la situación constatada y el plazo para regularizar..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold shadow">
+                                + Emitir Notificación PDF
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                    <th class="p-3">Folio / Comunidad</th>
+                                    <th class="p-3">Inmueble / Residente</th>
+                                    <th class="p-3">Causal</th>
+                                    <th class="p-3">Tipo / Sanción</th>
+                                    <th class="p-3">Fecha</th>
+                                    <th class="p-3">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="law-notices-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Asistente Virtual Perro Salchicha Negro con Rojo Fuego (EXCLUSIVA dentro del portal autenticado, fondo transparente y movible) -->
+        <div id="chloe-pet-widget" class="hidden fixed bottom-4 right-4 z-[95] select-none touch-none flex flex-col items-end" style="background: transparent; border: none; pointer-events: auto;">
+            <div id="chloe-panel" class="hidden mb-2 w-80 sm:w-96 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden cursor-default">
+                <div class="px-4 py-3 bg-gradient-to-r from-[#0f2942] to-[#1a3f63] text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🐾</span>
+                        <div>
+                            <p class="text-xs font-black tracking-wide">Asesora Chloe • Ley N° 21.442</p>
+                            <p id="chloe-pet-status" class="text-[10px] text-sky-200 font-semibold">Lista para ayudarte</p>
                         </div>
                     </div>
-                    <div id="catalog-companies-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                    <button type="button" onclick="toggleChloePanel()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">✕</button>
                 </div>
-                <!-- Trabajadores y Reemplazos -->
-                <div class="space-y-2.5">
-                    <p class="text-xs font-black text-[#0f2942] uppercase">Trabajadores y Reemplazos</p>
-                    <div class="space-y-1.5">
-                        <input type="text" id="new-catalog-worker-name" placeholder="Nombre completo..." class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
-                        <div class="flex gap-1">
-                            <input type="text" id="new-catalog-worker-rut" placeholder="RUT" class="w-24 px-2 py-1.5 rounded-xl border border-slate-300 text-xs">
-                            <input type="text" id="new-catalog-worker-role" placeholder="Cargo" class="flex-1 px-2 py-1.5 rounded-xl border border-slate-300 text-xs">
-                            <button onclick="addCatalogWorker()" class="px-3 py-1.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+</button>
-                        </div>
+
+                <!-- Barra de Juguetes y Mini-Juego -->
+                <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="chloeQuickAction('ball')" title="Lanzar pelota" class="px-2 py-1 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-xs font-bold shadow-sm">🎾</button>
+                        <button type="button" onclick="chloeQuickAction('bone')" title="Dar huesito" class="px-2 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold shadow-sm">🦴</button>
+                        <button type="button" onclick="chloeQuickAction('plush')" title="Peluche" class="px-2 py-1 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-xs font-bold shadow-sm">🧸</button>
+                        <button type="button" onclick="chloeQuickAction('pet')" title="Acariciar" class="px-2 py-1 rounded-xl bg-white hover:bg-pink-50 border border-slate-200 text-xs font-bold shadow-sm">❤️</button>
                     </div>
-                    <div id="catalog-workers-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                    <button type="button" onclick="startChloeMiniGame()" class="px-2.5 py-1 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white text-[10px] font-extrabold shadow-sm">
+                        🎮 Mini-Juego (<span id="chloe-score">0</span>)
+                    </button>
                 </div>
+
+                <!-- Área de Mini-Juego Interactiva -->
+                <div id="chloe-minigame-area" class="hidden px-3 py-2 bg-amber-50/70 border-b border-amber-200 text-center space-y-1.5">
+                    <p class="text-[10px] font-bold text-amber-900">¡Toca la pelota 🎾 cuando aparezca para que Chloe sume puntos!</p>
+                    <div id="chloe-game-arena" class="relative h-16 w-full bg-white rounded-2xl border border-amber-200 overflow-hidden">
+                        <button type="button" id="chloe-game-ball" onclick="catchChloeGameBall()" class="absolute text-xl transition-all duration-150" style="left: 42%; top: 28%;">🎾</button>
+                    </div>
+                </div>
+
+                <!-- Historial de Chat -->
+                <div id="chloe-messages" class="p-3 h-56 overflow-y-auto space-y-2 text-xs bg-slate-50/60"></div>
+
+                <!-- Atajos Rápidos Ley 21.442 / Buscador -->
+                <div class="px-3 py-1.5 bg-white border-t border-slate-100 flex gap-1 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="askChloePreset('Quórum de asambleas Ley 21.442')" class="shrink-0 px-2 py-1 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 text-[10px] font-bold">Asambleas</button>
+                    <button type="button" onclick="askChloePreset('Corte de luz por morosidad')" class="shrink-0 px-2 py-1 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 text-[10px] font-bold">Morosidad</button>
+                    <button type="button" onclick="askChloePreset('Fondo Común de Reserva')" class="shrink-0 px-2 py-1 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 text-[10px] font-bold">Reserva</button>
+                    <button type="button" onclick="askChloePreset('Resumen de mis comunidades')" class="shrink-0 px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">Mi Portal</button>
+                </div>
+
+                <!-- Input de Chat y Búsqueda -->
+                <form onsubmit="handleChloeChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex gap-1.5">
+                    <input type="text" id="chloe-input" placeholder="Pregunta sobre Ley 21.442 o busca en tu portal..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#569ba8] outline-none">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">Enviar</button>
+                </form>
             </div>
+
+            <!-- Perro Salchicha Negro con Rojo Fuego (SVG Transparente sin fondo, movible) -->
+            <button type="button" id="chloe-avatar-btn" onclick="handleChloeAvatarClick()" title="Arrastra para mover • Clic para abrir a Chloe" class="relative w-28 h-20 cursor-grab active:cursor-grabbing p-0 focus:outline-none drop-shadow-xl transition-transform hover:scale-105 active:scale-95" style="background: transparent; border: none; box-shadow: none;">
+                <svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg" class="w-full h-full overflow-visible pointer-events-none">
+                    <!-- Cola animada -->
+                    <path id="chloe-tail" d="M26 52 Q8 34 16 20" stroke="#18181b" stroke-width="8" stroke-linecap="round" fill="none">
+                        <animateTransform attributeName="transform" type="rotate" values="-8 26 52;14 26 52;-8 26 52" dur="0.9s" repeatCount="indefinite"/>
+                    </path>
+                    <!-- Patas traseras (Negro y fuego) -->
+                    <rect x="42" y="72" width="12" height="24" rx="6" fill="#18181b"/>
+                    <ellipse cx="48" cy="95" rx="8" ry="4" fill="#dc2626"/>
+                    <!-- Patas delanteras (Negro y fuego) -->
+                    <rect x="108" y="72" width="12" height="24" rx="6" fill="#18181b"/>
+                    <ellipse cx="114" cy="95" rx="8" ry="4" fill="#dc2626"/>
+                    <!-- Cuerpo largo característico Salchicha -->
+                    <rect x="28" y="46" width="102" height="36" rx="18" fill="#18181b"/>
+                    <!-- Pecho Rojo Fuego -->
+                    <path d="M104 49 C122 50 131 62 126 77 C118 82 104 82 99 78 C100 66 101 56 104 49 Z" fill="#dc2626"/>
+                    <!-- Collar corporativo con placa -->
+                    <rect x="115" y="44" width="8" height="26" rx="4" transform="rotate(-18 115 44)" fill="#569ba8"/>
+                    <circle cx="129" cy="67" r="4.5" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+                    <!-- Cabeza Salchicha -->
+                    <ellipse cx="136" cy="40" rx="22" ry="18" fill="#18181b"/>
+                    <!-- Hocico largo Negro y Fuego -->
+                    <path d="M150 38 Q174 40 172 48 Q168 55 148 52 Z" fill="#dc2626"/>
+                    <ellipse cx="171" cy="43" rx="4.5" ry="3.5" fill="#09090b"/>
+                    <!-- Oreja caída larga -->
+                    <path d="M128 30 C114 32 108 58 118 68 C126 74 134 62 135 44 Z" fill="#27272a"/>
+                    <!-- Manchas fuego sobre ojos (Cejas) -->
+                    <ellipse cx="144" cy="29" rx="4" ry="2.2" fill="#ef4444" transform="rotate(-12 144 29)"/>
+                    <!-- Ojo expresivo -->
+                    <circle cx="146" cy="36" r="3.4" fill="#09090b"/>
+                    <circle cx="147.2" cy="34.8" r="1.2" fill="#ffffff"/>
+                    <!-- Lengüita alegre -->
+                    <path d="M161 52 Q164 60 158 59 Q155 57 157 52 Z" fill="#fb7185"/>
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -870,6 +1230,7 @@
             </div>
             <form onsubmit="saveBuildingForm(event)" class="space-y-2.5">
                 <input type="text" id="new-building-name" required placeholder="Nombre Comunidad / Edificio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                <input type="text" id="new-building-rut" placeholder="RUT Comunidad (Ej: 65.123.456-7)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                 <input type="text" id="new-building-address" placeholder="Dirección y Comuna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                 <button type="submit" class="w-full py-2 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold">+ Agregar Comunidad</button>
             </form>
@@ -967,8 +1328,8 @@
         // 1. ESTADO GLOBAL, CATÁLOGOS MAESTROS Y PERSISTENCIA
         // =====================================================================
         const DEFAULT_BUILDINGS = [
-            { id: 'b-nero', name: 'Edificio Nero', address: 'Santiago Centro, Región Metropolitana' },
-            { id: 'b-mirador', name: 'Condominio Mirador', address: 'Providencia, Región Metropolitana' }
+            { id: 'b-nero', name: 'Edificio Nero', rut: '', address: 'Santiago Centro, Región Metropolitana' },
+            { id: 'b-mirador', name: 'Condominio Mirador', rut: '', address: 'Providencia, Región Metropolitana' }
         ];
 
         const DEFAULT_USERS = [
@@ -1020,6 +1381,10 @@
             staffLogs: [],
             vacations: [],
             staffProfiles: [],
+            aguinaldoReceipts: [],
+            residenceCerts: [],
+            templateDocs: [],
+            lawNotices: [],
             brandLogo: '',
             brandStamp: '',
             currentUser: null
@@ -1206,6 +1571,7 @@
             state.currentUser = found;
             document.getElementById('login-view')?.classList.add('hidden');
             document.getElementById('app-view')?.classList.remove('hidden');
+            document.getElementById('chloe-pet-widget')?.classList.remove('hidden');
             refreshCurrentUserPermissions();
             populateAllBuildingSelectors();
             populateCatalogDatalists();
@@ -1218,6 +1584,7 @@
             state.currentUser = null;
             document.getElementById('login-password').value = '';
             document.getElementById('chloe-panel')?.classList.add('hidden');
+            document.getElementById('chloe-pet-widget')?.classList.add('hidden');
             document.getElementById('app-view')?.classList.add('hidden');
             document.getElementById('login-view')?.classList.remove('hidden');
         }
@@ -1517,12 +1884,20 @@
         // =====================================================================
         // 4. NAVEGACIÓN, SELECTORES Y CATÁLOGOS INTELIGENTES
         // =====================================================================
+        function scrollNavTabs(delta) {
+            const strip = document.getElementById('nav-tabs-strip');
+            if (strip) strip.scrollBy({ left: delta, behavior: 'smooth' });
+        }
+
         function switchMainView(viewKey) {
             document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
             document.getElementById(`view-${viewKey}`)?.classList.remove('hidden');
+            const quickSel = document.getElementById('nav-quick-select');
+            if (quickSel) quickSel.value = viewKey;
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
                 if (btn.dataset.view === viewKey) {
                     btn.className = 'nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold shadow-sm';
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
                 } else {
                     btn.className = 'nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 text-xs font-bold';
                 }
@@ -1730,12 +2105,13 @@
             event.preventDefault();
             if (!isSuperAdmin()) return;
             const name = document.getElementById('new-building-name').value.trim();
+            const rut = (document.getElementById('new-building-rut')?.value || '').trim();
             const address = document.getElementById('new-building-address').value.trim();
             if (!name) return;
             if (state.buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
                 return showToast('Esa comunidad ya existe.', 'warning');
             }
-            state.buildings.push({ id: 'b-' + Date.now(), name, address });
+            state.buildings.push({ id: 'b-' + Date.now(), name, rut, address });
             event.target.reset();
             syncCollectionToCloud();
             renderBuildingsModalList();
@@ -2088,24 +2464,28 @@
             reader.readAsBinaryString(file);
         }
 
-        function readImageFileAsDataUrl(fileInputId) {
+        // =====================================================================
+        // 9B. MÓDULO 12: RECIBOS DE AGUINALDO Y CERTIFICADOS DE RESIDENCIA
+        // =====================================================================
+        function readImageFileAsDataUrl(inputId) {
             return new Promise(resolve => {
-                const file = document.getElementById(fileInputId)?.files?.[0];
+                const input = document.getElementById(inputId);
+                const file = input?.files?.[0];
                 if (!file) return resolve('');
                 const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
+                reader.onload = () => resolve(reader.result || '');
                 reader.onerror = () => resolve('');
                 reader.readAsDataURL(file);
             });
         }
 
         // =====================================================================
-        // 7. MÓDULOS 1 A 4: MATRIZ, DASHBOARD, TURNOS Y MAYORDOMO
+        // 7. MÓDULOS 1 Y 2: MATRIZ DE TRABAJOS, DASHBOARD Y CARTA GANTT
         // =====================================================================
         async function saveTaskForm(event) {
             event.preventDefault();
             const building = document.getElementById('task-building').value;
-            if (!canAccessBuilding(building)) return showToast('No tienes permisos para esa comunidad.', 'error');
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
             const type = document.getElementById('task-type').value.trim();
             const title = document.getElementById('task-title').value.trim();
             const company = document.getElementById('task-company').value.trim();
@@ -2118,9 +2498,9 @@
             const image = await readImageFileAsDataUrl('task-image');
 
             autoLearnCategory(type);
-            autoLearnCompany(company, type);
+            if (company) autoLearnCompany(company, type);
 
-            state.tasks.unshift({
+            const task = {
                 id: 'REQ-' + String(state.tasks.length + 1).padStart(4, '0'),
                 building,
                 type,
@@ -2133,11 +2513,31 @@
                 link,
                 desc,
                 image
-            });
+            };
+            state.tasks.unshift(task);
             event.target.reset();
             syncCollectionToCloud();
-            renderAllModules();
-            showToast('Requerimiento guardado en la matriz.');
+            renderMatrixModule();
+            renderDashboardModule();
+            showToast(`Requerimiento ${task.id} guardado.`);
+        }
+
+        function updateTaskStatus(id, newStatus) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            t.status = newStatus;
+            syncCollectionToCloud();
+            renderMatrixModule();
+            renderDashboardModule();
+            showToast(`Estado actualizado a ${newStatus}`);
+        }
+
+        function deleteTaskItem(id) {
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            syncCollectionToCloud();
+            renderMatrixModule();
+            renderDashboardModule();
+            showToast('Requerimiento eliminado.');
         }
 
         function renderMatrixModule() {
@@ -2152,97 +2552,77 @@
             if (filterStatus !== 'ALL') items = items.filter(t => t.status === filterStatus);
             if (search) {
                 items = items.filter(t =>
-                    `${t.id} ${t.building} ${t.type} ${t.title} ${t.company} ${t.desc}`.toLowerCase().includes(search)
+                    `${t.id} ${t.building} ${t.type} ${t.title} ${t.company || ''} ${t.desc || ''}`
+                        .toLowerCase()
+                        .includes(search)
                 );
             }
 
-            if (!items.length) {
-                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">No hay requerimientos registrados para las comunidades asignadas.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = items.map(t => `
-                <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
-                    <td class="p-3">
-                        <p class="font-black text-[#0f2942]">${escapeHtml(t.id)}</p>
-                        <p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(t.building)}</p>
-                    </td>
-                    <td class="p-3 font-semibold">${escapeHtml(t.type)}</td>
-                    <td class="p-3">
-                        <p class="font-bold text-slate-800">${escapeHtml(t.title)}</p>
-                        <p class="text-[11px] text-slate-400">${escapeHtml(t.desc || '')}</p>
-                    </td>
-                    <td class="p-3 font-semibold">${escapeHtml(t.company || '-')}</td>
-                    <td class="p-3 text-[11px]">${escapeHtml(t.start)} al ${escapeHtml(t.end)}</td>
-                    <td class="p-3 font-extrabold text-[#0f2942]">${formatCLP(t.cost)}</td>
-                    <td class="p-3 space-y-1.5">
-                        <select onchange="updateTaskStatus('${t.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-bold">
-                            <option value="Pendiente" ${t.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
-                            <option value="En Ejecución" ${t.status === 'En Ejecución' ? 'selected' : ''}>En Ejecución</option>
-                            <option value="Completado" ${t.status === 'Completado' ? 'selected' : ''}>Completado</option>
-                        </select>
-                        <div class="flex flex-wrap gap-1">
-                            <button onclick="exportSingleTaskPDF('${t.id}')" class="px-2 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
-                            <button onclick="shareTaskPublic('${t.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-[#0f2942] text-[10px] font-bold">🔗 Link</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function updateTaskStatus(id, status) {
-            const t = state.tasks.find(x => x.id === id);
-            if (!t || !canAccessBuilding(t.building)) return;
-            t.status = status;
-            syncCollectionToCloud();
-            renderAllModules();
-        }
-
-        function shareTaskPublic(id) {
-            const t = state.tasks.find(x => x.id === id);
-            if (!t) return;
-            copyPublicShareLink({
-                folio: t.id,
-                community: t.building,
-                title: t.title,
-                category: t.type,
-                status: t.status,
-                detail: `${t.company ? 'Proveedor: ' + t.company + ' • ' : ''}${t.desc || ''}`,
-                date: `${t.start} al ${t.end}`,
-                link: t.link || '',
-                image: t.image || ''
-            });
+            tbody.innerHTML = items.length ? items.map(t => {
+                const badgeCls = t.status === 'Completado'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : t.status === 'En Ejecución'
+                        ? 'bg-sky-100 text-sky-800'
+                        : 'bg-amber-100 text-amber-800';
+                return `
+                    <tr class="border-b border-slate-100 text-xs hover:bg-slate-50/70">
+                        <td class="p-3">
+                            <p class="font-black text-[#0f2942]">${escapeHtml(t.id)}</p>
+                            <p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(t.building)}</p>
+                        </td>
+                        <td class="p-3 font-semibold text-slate-700">${escapeHtml(t.type)}</td>
+                        <td class="p-3">
+                            <p class="font-bold text-slate-800">${escapeHtml(t.title)}</p>
+                            ${t.desc ? `<p class="text-[11px] text-slate-500">${escapeHtml(t.desc)}</p>` : ''}
+                        </td>
+                        <td class="p-3 font-semibold">${escapeHtml(t.company || '-')}</td>
+                        <td class="p-3 text-[11px] text-slate-600">${escapeHtml(t.start || '-')} → ${escapeHtml(t.end || '-')}</td>
+                        <td class="p-3 font-black text-[#0f2942]">${formatCLP(t.cost)}</td>
+                        <td class="p-3 space-y-1.5">
+                            <select onchange="updateTaskStatus('${t.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold ${badgeCls}">
+                                <option value="Pendiente" ${t.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                                <option value="En Ejecución" ${t.status === 'En Ejecución' ? 'selected' : ''}>En Ejecución</option>
+                                <option value="Completado" ${t.status === 'Completado' ? 'selected' : ''}>Completado</option>
+                            </select>
+                            <div class="flex flex-wrap gap-1">
+                                <button onclick="exportSingleTaskPDF('${t.id}')" class="px-2 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
+                                <button onclick="copyPublicShareLink({folio:'${escapeHtml(t.id)}',community:'${escapeHtml(t.building)}',title:'${escapeHtml(t.title)}',status:'${escapeHtml(t.status)}',detail:'${escapeHtml(t.desc || '')}',link:'${escapeHtml(t.link || '')}',image:''})" class="px-2 py-1 rounded-lg bg-sky-100 text-[#0f2942] text-[10px] font-bold">🔗 Link</button>
+                                <button onclick="deleteTaskItem('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">Sin requerimientos registrados en las comunidades seleccionadas.</td></tr>';
         }
 
         async function exportSingleTaskPDF(id) {
             const t = state.tasks.find(x => x.id === id);
             if (!t) return;
-            const qrUrl = buildPublicVerificationUrl({
-                folio: t.id,
-                community: t.building,
-                title: t.title,
-                status: t.status,
-                detail: t.desc || '',
-                link: t.link || ''
-            });
             await createEditorialPDF({
-                title: `FICHA DE REQUERIMIENTO ${t.id}`,
-                subtitle: `${t.title} (${t.status})`,
+                title: `REQUERIMIENTO ${t.id} • ${t.type.toUpperCase()}`,
+                subtitle: `${t.title}`,
                 community: t.building,
                 tables: [{
-                    head: ['Campo', 'Detalle'],
+                    head: ['Antecedente', 'Detalle'],
                     body: [
-                        ['Comunidad', t.building],
+                        ['Comunidad / Edificio', t.building],
                         ['Categoría', t.type],
                         ['Requerimiento', t.title],
-                        ['Proveedor / Empresa', t.company || 'No asignado'],
-                        ['Plazo Ejecución', `${t.start} al ${t.end}`],
-                        ['Inversión Estimada', formatCLP(t.cost)],
+                        ['Empresa / Proveedor', t.company || 'No informado'],
+                        ['Plazo de Ejecución', `${t.start || '-'} al ${t.end || '-'}`],
+                        ['Inversión Estimada / Real', formatCLP(t.cost)],
                         ['Estado Actual', t.status],
-                        ['Observaciones', t.desc || 'Sin observaciones adicionales']
+                        ['Observaciones Técnicas', t.desc || 'Sin observaciones adicionales.']
                     ]
                 }],
-                qrUrl,
+                qrUrl: buildPublicVerificationUrl({
+                    folio: t.id,
+                    community: t.building,
+                    title: t.title,
+                    status: t.status,
+                    detail: `${t.type} • Proveedor: ${t.company || '-'} • ${formatCLP(t.cost)}`,
+                    link: t.link || ''
+                }),
                 refLink: t.link || '',
                 evidenceImage: t.image || '',
                 fileName: `Requerimiento_${t.id}_${t.building.replace(/\s+/g, '_')}.pdf`
@@ -2252,69 +2632,315 @@
         async function exportMatrixPDF() {
             const items = filterByAccessibleBuildings(state.tasks, 'building');
             await createEditorialPDF({
-                title: 'MATRIZ CONSOLIDADA DE REQUERIMIENTOS',
-                subtitle: `Total registros: ${items.length}`,
+                title: 'MATRIZ GLOBAL DE CONTROL DE TRABAJOS',
+                subtitle: `Total requerimientos: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Folio', 'Comunidad', 'Categoría', 'Requerimiento', 'Proveedor', 'Inversión', 'Estado'],
-                    body: items.map(t => [t.id, t.building, t.type, t.title, t.company || '-', formatCLP(t.cost), t.status])
+                    head: ['Folio', 'Comunidad', 'Categoría', 'Requerimiento', 'Proveedor', 'Plazo', 'Inversión', 'Estado'],
+                    body: items.map(t => [t.id, t.building, t.type, t.title, t.company || '-', `${t.start || '-'} / ${t.end || '-'}`, formatCLP(t.cost), t.status])
                 }],
+                orientation: 'l',
                 fileName: `Matriz_Trabajos_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
 
         function exportMatrixExcel() {
             const items = filterByAccessibleBuildings(state.tasks, 'building');
-            const ws = XLSX.utils.json_to_sheet(items.map(t => ({
+            const rows = items.map(t => ({
                 Folio: t.id,
                 Comunidad: t.building,
                 Categoria: t.type,
                 Requerimiento: t.title,
-                Proveedor: t.company,
-                Inicio: t.start,
-                Termino: t.end,
-                Inversion: t.cost,
+                Proveedor: t.company || '',
+                Inicio: t.start || '',
+                Termino: t.end || '',
+                Inversion: Number(t.cost) || 0,
                 Estado: t.status,
-                Detalle: t.desc
-            })));
+                Enlace: t.link || '',
+                Detalle: t.desc || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Matriz');
+            XLSX.utils.book_append_sheet(wb, ws, 'Matriz_Trabajos');
             XLSX.writeFile(wb, `Matriz_Trabajos_ANDREU_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         function renderDashboardModule() {
-            const kpis = document.getElementById('dashboard-kpis');
-            const gantt = document.getElementById('gantt-container');
+            const kpiBox = document.getElementById('dashboard-kpis');
+            const ganttBox = document.getElementById('gantt-container');
             const items = filterByAccessibleBuildings(state.tasks, 'building');
-            const pending = items.filter(t => t.status === 'Pendiente').length;
-            const running = items.filter(t => t.status === 'En Ejecución').length;
-            const done = items.filter(t => t.status === 'Completado').length;
-            const totalInvest = items.reduce((acc, t) => acc + (Number(t.cost) || 0), 0);
 
-            if (kpis) {
-                kpis.innerHTML = `
-                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-slate-400 uppercase">Total Requerimientos</p><p class="text-2xl font-black text-[#0f2942] mt-1">${items.length}</p></div>
-                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-amber-600 uppercase">Pendientes / Ejecución</p><p class="text-2xl font-black text-amber-600 mt-1">${pending + running}</p></div>
-                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-emerald-600 uppercase">Completados</p><p class="text-2xl font-black text-emerald-600 mt-1">${done}</p></div>
-                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold text-[#569ba8] uppercase">Inversión Total</p><p class="text-2xl font-black text-[#0f2942] mt-1">${formatCLP(totalInvest)}</p></div>
+            if (kpiBox) {
+                const total = items.length;
+                const pending = items.filter(t => t.status === 'Pendiente').length;
+                const active = items.filter(t => t.status === 'En Ejecución').length;
+                const done = items.filter(t => t.status === 'Completado').length;
+                const totalCost = items.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+
+                kpiBox.innerHTML = `
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Requerimientos</p>
+                        <p class="text-2xl font-black text-[#0f2942] mt-1">${total}</p>
+                        <p class="text-[11px] text-[#569ba8] font-bold mt-1">Inversión: ${formatCLP(totalCost)}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-amber-500 uppercase">Pendientes</p>
+                        <p class="text-2xl font-black text-amber-600 mt-1">${pending}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-sky-500 uppercase">En Ejecución</p>
+                        <p class="text-2xl font-black text-sky-700 mt-1">${active}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-emerald-600 uppercase">Completados</p>
+                        <p class="text-2xl font-black text-emerald-700 mt-1">${done}</p>
+                    </div>
                 `;
             }
-            if (gantt) {
-                gantt.innerHTML = items.length ? items.map(t => {
-                    const pct = t.status === 'Completado' ? 100 : t.status === 'En Ejecución' ? 60 : 25;
-                    const color = t.status === 'Completado' ? 'bg-emerald-500' : t.status === 'En Ejecución' ? 'bg-[#569ba8]' : 'bg-amber-400';
+
+            if (ganttBox) {
+                ganttBox.innerHTML = items.length ? items.slice(0, 12).map(t => {
+                    const widthPct = t.status === 'Completado' ? 100 : t.status === 'En Ejecución' ? 62 : 25;
+                    const barColor = t.status === 'Completado' ? 'bg-emerald-500' : t.status === 'En Ejecución' ? 'bg-[#569ba8]' : 'bg-amber-400';
                     return `
                         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                            <div class="flex justify-between text-xs font-bold">
-                                <span class="text-[#0f2942]">[${escapeHtml(t.building)}] ${escapeHtml(t.title)}</span>
-                                <span class="text-slate-500">${escapeHtml(t.start)} → ${escapeHtml(t.end)} (${escapeHtml(t.status)})</span>
+                            <div class="flex flex-wrap justify-between text-xs gap-2">
+                                <span class="font-extrabold text-[#0f2942]">${escapeHtml(t.id)} • ${escapeHtml(t.title)}</span>
+                                <span class="text-[11px] font-bold text-slate-500">${escapeHtml(t.building)} (${escapeHtml(t.start || '-')} → ${escapeHtml(t.end || '-')})</span>
                             </div>
-                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="h-full ${color} rounded-full" style="width:${pct}%"></div>
+                            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${widthPct}%"></div>
                             </div>
                         </div>
                     `;
-                }).join('') : '<p class="text-xs text-slate-400">Sin trabajos programados en las comunidades asignadas.</p>';
+                }).join('') : '<p class="text-xs text-slate-400">No hay requerimientos para graficar en la Carta Gantt.</p>';
+            }
+        }
+
+        function autofillCommunityMeta(selectId, rutInputId, addressInputId) {
+            const bldName = document.getElementById(selectId)?.value || '';
+            const bld = state.buildings.find(b => b.name === bldName);
+            if (!bld) return;
+            const rutEl = document.getElementById(rutInputId);
+            const addrEl = document.getElementById(addressInputId);
+            if (rutEl && bld.rut !== undefined) rutEl.value = bld.rut || '';
+            if (addrEl && bld.address !== undefined) addrEl.value = bld.address || '';
+        }
+
+        function saveAguinaldoForm(event) {
+            event.preventDefault();
+            const building = document.getElementById('ag-building').value;
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
+            const commRut = document.getElementById('ag-comm-rut').value.trim();
+            const commAddress = document.getElementById('ag-comm-address').value.trim();
+            const occasion = document.getElementById('ag-occasion').value;
+            const service = document.getElementById('ag-service').value;
+            const recipient = document.getElementById('ag-recipient').value.trim();
+            const recipientRut = document.getElementById('ag-recipient-rut').value.trim();
+            const company = document.getElementById('ag-company').value.trim();
+            const amount = Number(document.getElementById('ag-amount').value) || 0;
+            const date = document.getElementById('ag-date').value;
+
+            autoLearnCompany(company, service);
+            autoLearnWorker(recipient, recipientRut, service);
+
+            if (!Array.isArray(state.aguinaldoReceipts)) state.aguinaldoReceipts = [];
+            const item = {
+                id: 'AGU-' + String(state.aguinaldoReceipts.length + 1).padStart(4, '0'),
+                building,
+                commRut,
+                commAddress,
+                occasion,
+                service,
+                recipient,
+                recipientRut,
+                company,
+                amount,
+                date
+            };
+            state.aguinaldoReceipts.unshift(item);
+            event.target.reset();
+            syncCollectionToCloud();
+            renderDocumentsModule();
+            exportSingleAguinaldoPDF(item.id);
+        }
+
+        async function exportSingleAguinaldoPDF(id) {
+            const r = (state.aguinaldoReceipts || []).find(x => x.id === id);
+            if (!r) return;
+            await createEditorialPDF({
+                title: `RECIBO DE ${r.occasion.toUpperCase()}`,
+                subtitle: `Folio ${r.id} • Aprobado por la Administración`,
+                community: `${r.building}${r.commRut ? ' • RUT ' + r.commRut : ''}`,
+                tables: [
+                    {
+                        head: ['Datos de la Comunidad', 'Detalle'],
+                        body: [
+                            ['Nombre Comunidad / Edificio', r.building],
+                            ['RUT Comunidad', r.commRut || 'No informado'],
+                            ['Dirección', r.commAddress || 'No informada'],
+                            ['Fecha de Emisión', r.date]
+                        ]
+                    },
+                    {
+                        head: ['Detalle del Aguinaldo y Receptor', 'Información'],
+                        body: [
+                            ['Concepto', r.occasion],
+                            ['Servicio / Rubro', r.service],
+                            ['Nombre de Quien Recibe', r.recipient],
+                            ['RUT Quien Recibe', r.recipientRut],
+                            ['Empresa', r.company],
+                            ['Monto Entregado', formatCLP(r.amount)],
+                            ['Estado', 'APROBADO POR LA ADMINISTRACIÓN']
+                        ]
+                    }
+                ],
+                qrUrl: buildPublicVerificationUrl({
+                    folio: r.id,
+                    community: r.building,
+                    title: `${r.occasion} - ${r.service}`,
+                    status: 'Aprobado',
+                    detail: `Recibe: ${r.recipient} (${r.recipientRut}) • Empresa: ${r.company} • Monto: ${formatCLP(r.amount)}`
+                }),
+                fileName: `Recibo_${r.id}_${r.building.replace(/\s+/g, '_')}.pdf`
+            });
+        }
+
+        async function exportAguinaldosGlobalPDF() {
+            const items = filterByAccessibleBuildings(state.aguinaldoReceipts || [], 'building');
+            await createEditorialPDF({
+                title: 'REGISTRO GLOBAL DE RECIBOS DE AGUINALDO',
+                subtitle: `Total recibos emitidos: ${items.length}`,
+                community: getAccessibleBuildings().join(' • '),
+                tables: [{
+                    head: ['Folio', 'Comunidad', 'Aguinaldo', 'Servicio', 'Receptor (RUT)', 'Empresa', 'Monto', 'Fecha'],
+                    body: items.map(r => [r.id, r.building, r.occasion, r.service, `${r.recipient} (${r.recipientRut})`, r.company, formatCLP(r.amount), r.date])
+                }],
+                fileName: `Aguinaldos_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
+            });
+        }
+
+        function saveResidenceCertForm(event) {
+            event.preventDefault();
+            const building = document.getElementById('rc-building').value;
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
+            const commRut = document.getElementById('rc-comm-rut').value.trim();
+            const commAddress = document.getElementById('rc-comm-address').value.trim();
+            const name = document.getElementById('rc-name').value.trim();
+            const rut = document.getElementById('rc-rut').value.trim();
+            const unit = document.getElementById('rc-unit').value.trim();
+            const quality = document.getElementById('rc-quality').value;
+            const date = document.getElementById('rc-date').value;
+            const purpose = document.getElementById('rc-purpose').value.trim();
+
+            if (!Array.isArray(state.residenceCerts)) state.residenceCerts = [];
+            const cert = {
+                id: 'CER-' + String(state.residenceCerts.length + 1).padStart(4, '0'),
+                building,
+                commRut,
+                commAddress,
+                name,
+                rut,
+                unit,
+                quality,
+                date,
+                purpose
+            };
+            state.residenceCerts.unshift(cert);
+            event.target.reset();
+            syncCollectionToCloud();
+            renderDocumentsModule();
+            exportSingleResidenceCertPDF(cert.id);
+        }
+
+        async function exportSingleResidenceCertPDF(id) {
+            const c = (state.residenceCerts || []).find(x => x.id === id);
+            if (!c) return;
+            await createEditorialPDF({
+                title: 'CERTIFICADO DE RESIDENCIA',
+                subtitle: `Folio ${c.id} • Fecha: ${c.date}`,
+                community: `${c.building}${c.commRut ? ' • RUT ' + c.commRut : ''}`,
+                tables: [
+                    {
+                        head: ['Antecedentes de la Comunidad', 'Detalle'],
+                        body: [
+                            ['Comunidad / Edificio', c.building],
+                            ['RUT Comunidad', c.commRut || 'No informado'],
+                            ['Dirección', c.commAddress || 'No informada']
+                        ]
+                    },
+                    {
+                        head: ['Antecedentes del Residente', 'Detalle'],
+                        body: [
+                            ['Nombre Completo', c.name],
+                            ['RUT / Pasaporte', c.rut],
+                            ['Unidad / Departamento', c.unit],
+                            ['Calidad de Ocupación', c.quality],
+                            ['Declaración', `Se certifica que la persona individualizada reside actualmente en ${c.unit} de la comunidad ${c.building}.`],
+                            ['Fines / Observación', c.purpose || 'Para los fines que el interesado estime conveniente.']
+                        ]
+                    }
+                ],
+                qrUrl: buildPublicVerificationUrl({
+                    folio: c.id,
+                    community: c.building,
+                    title: `Certificado de Residencia - ${c.name}`,
+                    status: 'Emitido y Timbrado',
+                    detail: `RUT: ${c.rut} • ${c.unit} (${c.quality}) • Fecha: ${c.date}`
+                }),
+                fileName: `Certificado_Residencia_${c.name.replace(/\s+/g, '_')}.pdf`
+            });
+        }
+
+        async function exportResidenceCertsGlobalPDF() {
+            const items = filterByAccessibleBuildings(state.residenceCerts || [], 'building');
+            await createEditorialPDF({
+                title: 'REGISTRO GLOBAL DE CERTIFICADOS DE RESIDENCIA',
+                subtitle: `Total certificados emitidos: ${items.length}`,
+                community: getAccessibleBuildings().join(' • '),
+                tables: [{
+                    head: ['Folio', 'Comunidad', 'Residente', 'RUT', 'Unidad', 'Calidad', 'Fecha'],
+                    body: items.map(c => [c.id, c.building, c.name, c.rut, c.unit, c.quality, c.date])
+                }],
+                fileName: `Certificados_Residencia_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
+            });
+        }
+
+        function renderDocumentsModule() {
+            autofillCommunityMeta('ag-building', 'ag-comm-rut', 'ag-comm-address');
+            autofillCommunityMeta('rc-building', 'rc-comm-rut', 'rc-comm-address');
+
+            const agBody = document.getElementById('aguinaldos-table-body');
+            if (agBody) {
+                const items = filterByAccessibleBuildings(state.aguinaldoReceipts || [], 'building');
+                agBody.innerHTML = items.length ? items.map(r => `
+                    <tr class="border-b border-slate-100 text-xs">
+                        <td class="p-3"><p class="font-black text-[#0f2942]">${escapeHtml(r.id)}</p><p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(r.building)}</p></td>
+                        <td class="p-3"><p class="font-bold">${escapeHtml(r.occasion)}</p><p class="text-[11px] text-slate-500">${escapeHtml(r.service)}</p></td>
+                        <td class="p-3"><p class="font-bold">${escapeHtml(r.recipient)}</p><p class="text-[11px] text-slate-400">${escapeHtml(r.recipientRut)}</p></td>
+                        <td class="p-3 font-semibold">${escapeHtml(r.company)}</td>
+                        <td class="p-3"><p class="font-black text-emerald-700">${formatCLP(r.amount)}</p><p class="text-[11px] text-slate-400">${escapeHtml(r.date)}</p></td>
+                        <td class="p-3">
+                            <button onclick="exportSingleAguinaldoPDF('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin recibos de aguinaldo emitidos.</td></tr>';
+            }
+
+            const rcBody = document.getElementById('residence-certs-table-body');
+            if (rcBody) {
+                const items = filterByAccessibleBuildings(state.residenceCerts || [], 'building');
+                rcBody.innerHTML = items.length ? items.map(c => `
+                    <tr class="border-b border-slate-100 text-xs">
+                        <td class="p-3"><p class="font-black text-[#0f2942]">${escapeHtml(c.id)}</p><p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(c.building)}</p></td>
+                        <td class="p-3"><p class="font-bold">${escapeHtml(c.name)}</p><p class="text-[11px] text-slate-400">${escapeHtml(c.rut)}</p></td>
+                        <td class="p-3 font-semibold">${escapeHtml(c.unit)} (${escapeHtml(c.quality)})</td>
+                        <td class="p-3">${escapeHtml(c.date)}</td>
+                        <td class="p-3">
+                            <button onclick="exportSingleResidenceCertPDF('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin certificados de residencia emitidos.</td></tr>';
             }
         }
 
@@ -3200,6 +3826,97 @@ Extrae exactamente:
                     Puedo responder consultas legales o buscar información exclusivamente dentro de tus comunidades autorizadas: <span class="font-bold text-[#0f2942]">${escapeHtml(allowed.join(', ') || 'Sin comunidades asignadas')}</span>.
                 </div>
             `;
+            enableChloeDragging();
+        }
+
+        let __chloeGameScore = 0;
+        let __chloeDragMoved = false;
+
+        function startChloeMiniGame() {
+            const area = document.getElementById('chloe-minigame-area');
+            if (!area) return;
+            area.classList.toggle('hidden');
+            moveChloeGameBall();
+        }
+
+        function moveChloeGameBall() {
+            const ball = document.getElementById('chloe-game-ball');
+            if (!ball) return;
+            const x = Math.floor(8 + Math.random() * 76);
+            const y = Math.floor(10 + Math.random() * 48);
+            ball.style.left = x + '%';
+            ball.style.top = y + '%';
+        }
+
+        function catchChloeGameBall() {
+            __chloeGameScore += 1;
+            const scoreEl = document.getElementById('chloe-score');
+            const statusEl = document.getElementById('chloe-pet-status');
+            if (scoreEl) scoreEl.textContent = String(__chloeGameScore);
+            if (statusEl) statusEl.textContent = `🎾 ¡Atrapada! Puntos: ${__chloeGameScore}`;
+            moveChloeGameBall();
+        }
+
+        function handleChloeAvatarClick() {
+            if (__chloeDragMoved) {
+                __chloeDragMoved = false;
+                return;
+            }
+            toggleChloePanel();
+        }
+
+        function enableChloeDragging() {
+            const widget = document.getElementById('chloe-pet-widget');
+            const avatarBtn = document.getElementById('chloe-avatar-btn');
+            if (!widget || widget.dataset.dragReady === '1') return;
+            widget.dataset.dragReady = '1';
+
+            let isDragging = false;
+            let startX = 0, startY = 0, origX = 0, origY = 0;
+
+            const onDown = (clientX, clientY, target) => {
+                if (target.closest('#chloe-panel')) return;
+                isDragging = true;
+                __chloeDragMoved = false;
+                const rect = widget.getBoundingClientRect();
+                startX = clientX;
+                startY = clientY;
+                origX = rect.left;
+                origY = rect.top;
+                widget.style.right = 'auto';
+                widget.style.bottom = 'auto';
+                widget.style.left = origX + 'px';
+                widget.style.top = origY + 'px';
+                if (avatarBtn) avatarBtn.style.cursor = 'grabbing';
+            };
+
+            const onMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) __chloeDragMoved = true;
+                const maxX = Math.max(0, window.innerWidth - widget.offsetWidth);
+                const maxY = Math.max(0, window.innerHeight - widget.offsetHeight);
+                widget.style.left = Math.min(maxX, Math.max(0, origX + dx)) + 'px';
+                widget.style.top = Math.min(maxY, Math.max(0, origY + dy)) + 'px';
+            };
+
+            const onUp = () => {
+                isDragging = false;
+                if (avatarBtn) avatarBtn.style.cursor = 'grab';
+            };
+
+            widget.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY, e.target));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            widget.addEventListener('touchstart', (e) => {
+                if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onUp);
         }
 
         function chloeQuickAction(action) {
@@ -3220,18 +3937,72 @@ Extrae exactamente:
             handleChloeChatSubmit({ preventDefault: () => {} });
         }
 
-        function handleChloeChatSubmit(event) {
+        async function askChloeGeminiAI(userQuery) {
+            const allowed = getAccessibleBuildings();
+            const tasks = filterByAccessibleBuildings(state.tasks, 'building');
+            const shifts = filterByAccessibleBuildings(state.shifts, 'building');
+            const meters = filterByAccessibleBuildings(state.meterReadings, 'building');
+            const staff = filterByAccessibleBuildings(state.staffProfiles, 'building');
+            const docs = filterByAccessibleBuildings(state.aguinaldoReceipts || [], 'building');
+            const notices = filterByAccessibleBuildings(state.lawNotices || [], 'building');
+
+            const contextSummary = `Comunidades asignadas al usuario: ${allowed.join(', ') || 'Ninguna'}.
+Requerimientos en Matriz (${tasks.length}): ${tasks.slice(0, 8).map(t => `${t.id} [${t.building}] ${t.title} (${t.status})`).join(' | ') || 'Sin registros'}.
+Turnos Extras (${shifts.length}), Lecturas Agua (${meters.length}), Fichas Personal (${staff.length}), Recibos Aguinaldo (${docs.length}), Notificaciones Ley 21.442 (${notices.length}).`;
+
+            const systemPrompt = `Eres Chloe, una simpática perrita salchicha negro con rojo fuego y asesora virtual experta en administración de condominios en Chile, Ley N° 21.442 de Copropiedad Inmobiliaria y su Reglamento (D.S. N° 7 MINVU).
+Responde siempre en español, de forma clara, precisa y concisa (máximo 1 o 2 párrafos cortos con viñetas si ayuda).
+Si te preguntan por datos de la comunidad, usa EXCLUSIVAMENTE este contexto filtrado a las comunidades asignadas del usuario (nunca inventes datos de otras comunidades):
+${contextSummary}`;
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return escapeHtml(text).replace(/\n/g, '<br>');
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, 700 * Math.pow(2, attempt)));
+                }
+            }
+            return null;
+        }
+
+        async function handleChloeChatSubmit(event) {
             if (event && event.preventDefault) event.preventDefault();
             const inp = document.getElementById('chloe-input');
             const box = document.getElementById('chloe-messages');
+            const st = document.getElementById('chloe-pet-status');
             if (!inp || !box || !inp.value.trim()) return;
             const q = inp.value.trim();
             inp.value = '';
 
             box.innerHTML += `<div class="ml-8 p-2.5 rounded-2xl bg-[#0f2942] text-white font-semibold">${escapeHtml(q)}</div>`;
-            const reply = buildChloeLocalResponse(q);
-            box.innerHTML += `<div class="mr-4 p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">${reply}</div>`;
+            const typingId = 'chloe-typing-' + Date.now();
+            box.innerHTML += `<div id="${typingId}" class="mr-4 p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-[#0f2942] font-semibold animate-pulse">🐾 Chloe está pensando...</div>`;
             box.scrollTop = box.scrollHeight;
+            if (st) st.textContent = 'Consultando IA y tu portal...';
+
+            const aiReply = await askChloeGeminiAI(q);
+            const finalReply = aiReply || buildChloeLocalResponse(q);
+
+            const typingEl = document.getElementById(typingId);
+            if (typingEl) typingEl.remove();
+
+            box.innerHTML += `<div class="mr-4 p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">${finalReply}</div>`;
+            box.scrollTop = box.scrollHeight;
+            if (st) st.textContent = 'Lista para ayudarte';
         }
 
         function buildChloeLocalResponse(query) {
@@ -3336,8 +4107,286 @@ Extrae exactamente:
             renderStaffLogModule();
             renderVacationsModule();
             renderStaffProfilesModule();
+            renderDocumentsModule();
         }
 
+        // =====================================================================
+        // 9C. MÓDULO 13: FORMATOS TIPO Y NOTIFICACIONES LEY N° 21.442
+        // =====================================================================
+        function toggleLawNoticeFineFields() {
+            const type = document.getElementById('ln-sanction-type')?.value || 'Aviso de Cortesía';
+            const wrap = document.getElementById('ln-fine-amount-wrap');
+            const inp = document.getElementById('ln-fine-amount');
+            if (!wrap || !inp) return;
+            if (type === 'Aviso de Cortesía') {
+                wrap.classList.add('hidden');
+                inp.required = false;
+                inp.value = '';
+            } else {
+                wrap.classList.remove('hidden');
+                inp.required = true;
+            }
+        }
+
+        function autofillLawNoticeDetail() {
+            const cause = document.getElementById('ln-cause')?.value || '';
+            const detailInp = document.getElementById('ln-detail');
+            if (!detailInp) return;
+            const suggestions = {
+                'Uso indebido de estacionamiento privado (escombros, herramientas u otros enseres)': 'Se constata presencia de escombros, herramientas y/o enseres ajenos al uso vehicular en su estacionamiento privado. Se solicita el retiro inmediato en un plazo máximo de 48 horas.',
+                'Uso indebido de gárgolas, terrazas o caída de agua/objetos': 'Se informa el uso indebido de gárgolas y/o escurrimiento de líquidos/objetos hacia unidades inferiores o espacios comunes. Favor regularizar de inmediato.',
+                'Ruidos molestos fuera de horario permitido': 'Se registran ruidos molestos fuera del horario establecido en el Reglamento de Copropiedad, afectando el descanso de los residentes.',
+                'Tenencia irresponsable de mascotas en áreas comunes': 'Se recuerda que las mascotas deben circular con correa por espacios comunes y sus tutores deben recoger sus desechos de inmediato.',
+                'Basura o escombros depositados en lugares no habilitados': 'Se detecta depósito de basura o escombros fuera de los ductos o contenedores habilitados. Favor respetar los protocolos de aseo.',
+                'Mudanza o remodelación sin autorización previa': 'Se constatan trabajos o mudanza ejecutados sin la coordinación previa y/o fuera del horario permitido por la administración.',
+                'Estacionamiento en lugar no asignado o de visitas': 'Se registra vehículo ocupando estacionamiento de visitas o asignado a otro residente fuera del tiempo reglamentario.'
+            };
+            if (suggestions[cause]) {
+                detailInp.value = suggestions[cause];
+            }
+        }
+
+        function saveTemplateDocForm(event) {
+            event.preventDefault();
+            const building = document.getElementById('tpl-building').value || 'ALL';
+            const category = document.getElementById('tpl-category').value;
+            const title = document.getElementById('tpl-title').value.trim();
+            const link = document.getElementById('tpl-link').value.trim();
+            const content = document.getElementById('tpl-content').value.trim();
+
+            if (!Array.isArray(state.templateDocs)) state.templateDocs = [];
+            const item = {
+                id: 'FMT-' + String(state.templateDocs.length + 1).padStart(4, '0'),
+                building,
+                category,
+                title,
+                link,
+                content,
+                date: new Date().toISOString().slice(0, 10)
+            };
+            state.templateDocs.unshift(item);
+            event.target.reset();
+            syncCollectionToCloud();
+            renderTemplatesModule();
+            showToast(`Formato tipo ${item.id} guardado.`);
+        }
+
+        async function exportSingleTemplateDocPDF(id) {
+            const docItem = (state.templateDocs || []).find(x => x.id === id);
+            if (!docItem) return;
+            await createEditorialPDF({
+                title: `FORMATO TIPO • ${docItem.category.toUpperCase()}`,
+                subtitle: `${docItem.id} - ${docItem.title}`,
+                community: docItem.building === 'ALL' ? 'Uso General Todas las Comunidades' : docItem.building,
+                tables: [{
+                    head: ['Antecedente', 'Detalle'],
+                    body: [
+                        ['Código / Folio', docItem.id],
+                        ['Categoría', docItem.category],
+                        ['Alcance', docItem.building === 'ALL' ? 'General (Todas las comunidades)' : docItem.building],
+                        ['Título', docItem.title],
+                        ['Fecha Registro', docItem.date],
+                        ['Contenido Base / Indicaciones', docItem.content]
+                    ]
+                }],
+                qrUrl: buildPublicVerificationUrl({
+                    folio: docItem.id,
+                    community: docItem.building === 'ALL' ? 'General ANDREÜ' : docItem.building,
+                    title: docItem.title,
+                    status: docItem.category,
+                    detail: docItem.content,
+                    link: docItem.link || ''
+                }),
+                refLink: docItem.link || '',
+                fileName: `Formato_${docItem.id}_${docItem.title.replace(/\s+/g, '_').slice(0, 28)}.pdf`
+            });
+        }
+
+        async function exportTemplateLibraryGlobalPDF() {
+            const items = state.templateDocs || [];
+            await createEditorialPDF({
+                title: 'CATÁLOGO DE DOCUMENTOS Y FORMATOS TIPO',
+                subtitle: `Total formatos guardados: ${items.length}`,
+                community: getAccessibleBuildings().join(' • '),
+                tables: [{
+                    head: ['Folio', 'Alcance', 'Categoría', 'Título', 'Fecha'],
+                    body: items.map(x => [x.id, x.building === 'ALL' ? 'General' : x.building, x.category, x.title, x.date])
+                }],
+                fileName: `Catalogo_Formatos_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
+            });
+        }
+
+        function deleteTemplateDocItem(id) {
+            state.templateDocs = (state.templateDocs || []).filter(x => x.id !== id);
+            syncCollectionToCloud();
+            renderTemplatesModule();
+            showToast('Formato eliminado.');
+        }
+
+        async function saveLawNoticeForm(event) {
+            event.preventDefault();
+            const building = document.getElementById('ln-building').value;
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
+            const commRut = document.getElementById('ln-comm-rut').value.trim();
+            const commAddress = document.getElementById('ln-comm-address').value.trim();
+            const unit = document.getElementById('ln-unit').value.trim();
+            const resident = document.getElementById('ln-resident').value.trim();
+            const sanctionType = document.getElementById('ln-sanction-type').value;
+            const fineAmount = sanctionType === 'Aviso de Cortesía' ? 0 : (Number(document.getElementById('ln-fine-amount').value) || 0);
+            const cause = document.getElementById('ln-cause').value;
+            const date = document.getElementById('ln-date').value;
+            const detail = document.getElementById('ln-detail').value.trim();
+            const image = await readImageFileAsDataUrl('ln-image');
+
+            if (!Array.isArray(state.lawNotices)) state.lawNotices = [];
+            const notice = {
+                id: 'NOT-' + String(state.lawNotices.length + 1).padStart(4, '0'),
+                building,
+                commRut,
+                commAddress,
+                unit,
+                resident,
+                sanctionType,
+                fineAmount,
+                cause,
+                date,
+                detail,
+                image
+            };
+            state.lawNotices.unshift(notice);
+            event.target.reset();
+            toggleLawNoticeFineFields();
+            syncCollectionToCloud();
+            renderTemplatesModule();
+            exportSingleLawNoticePDF(notice.id);
+        }
+
+        async function exportSingleLawNoticePDF(id) {
+            const n = (state.lawNotices || []).find(x => x.id === id);
+            if (!n) return;
+            const sanctionLabel = n.sanctionType === 'Aviso de Cortesía'
+                ? 'AVISO DE CORTESÍA (PREVENTIVO)'
+                : `${n.sanctionType.toUpperCase()}: ${n.fineAmount} ${n.sanctionType.includes('UF') ? 'UF' : 'UTM'}`;
+            await createEditorialPDF({
+                title: `NOTIFICACIÓN LEY N° 21.442 • ${n.sanctionType.toUpperCase()}`,
+                subtitle: `Folio ${n.id} • Inmueble: ${n.unit} • Fecha: ${n.date}`,
+                community: `${n.building}${n.commRut ? ' • RUT ' + n.commRut : ''}`,
+                tables: [
+                    {
+                        head: ['Datos de la Comunidad Emisora', 'Detalle'],
+                        body: [
+                            ['Comunidad / Edificio', n.building],
+                            ['RUT Comunidad', n.commRut || 'No informado'],
+                            ['Dirección', n.commAddress || 'No informada'],
+                            ['Fecha de Emisión', n.date]
+                        ]
+                    },
+                    {
+                        head: ['Antecedentes de la Notificación (Ley N° 21.442)', 'Detalle'],
+                        body: [
+                            ['N° Inmueble / Unidad', n.unit],
+                            ['Residente / Copropietario', n.resident || 'Propietario/a o Residente de la unidad'],
+                            ['Causal de Infracción', n.cause],
+                            ['Medida / Sanción Aplicada', sanctionLabel],
+                            ['Descripción de los Hechos', n.detail],
+                            ['Fundamento Legal', 'Ley N° 21.442 sobre Copropiedad Inmobiliaria, Reglamento D.S. N° 7 MINVU y Reglamento Interno de Copropiedad.']
+                        ]
+                    }
+                ],
+                qrUrl: buildPublicVerificationUrl({
+                    folio: n.id,
+                    community: n.building,
+                    title: `${n.sanctionType} - ${n.unit}`,
+                    status: sanctionLabel,
+                    detail: `${n.cause} • ${n.detail}`
+                }),
+                evidenceImage: n.image || '',
+                fileName: `Notificacion_${n.id}_${n.unit.replace(/\s+/g, '_')}.pdf`
+            });
+        }
+
+        async function exportLawNoticesGlobalPDF() {
+            const items = filterByAccessibleBuildings(state.lawNotices || [], 'building');
+            await createEditorialPDF({
+                title: 'REGISTRO GLOBAL DE NOTIFICACIONES LEY N° 21.442',
+                subtitle: `Total notificaciones emitidas: ${items.length}`,
+                community: getAccessibleBuildings().join(' • '),
+                tables: [{
+                    head: ['Folio', 'Comunidad', 'Inmueble', 'Causal', 'Tipo / Sanción', 'Fecha'],
+                    body: items.map(n => [
+                        n.id,
+                        n.building,
+                        n.unit,
+                        n.cause,
+                        n.sanctionType === 'Aviso de Cortesía' ? 'Aviso de Cortesía' : `${n.sanctionType} (${n.fineAmount})`,
+                        n.date
+                    ])
+                }],
+                orientation: 'l',
+                fileName: `Notificaciones_Ley_21442_${new Date().toISOString().slice(0, 10)}.pdf`
+            });
+        }
+
+        function renderTemplatesModule() {
+            autofillCommunityMeta('ln-building', 'ln-comm-rut', 'ln-comm-address');
+
+            const tplBody = document.getElementById('template-docs-table-body');
+            if (tplBody) {
+                const items = (state.templateDocs || []).filter(x => x.building === 'ALL' || canAccessBuilding(x.building));
+                tplBody.innerHTML = items.length ? items.map(t => `
+                    <tr class="border-b border-slate-100 text-xs">
+                        <td class="p-3"><p class="font-black text-[#0f2942]">${escapeHtml(t.id)} • ${escapeHtml(t.title)}</p><p class="text-[11px] font-bold text-[#569ba8]">${t.building === 'ALL' ? 'General (Todas)' : escapeHtml(t.building)}</p></td>
+                        <td class="p-3 font-semibold">${escapeHtml(t.category)}</td>
+                        <td class="p-3 text-slate-600">${escapeHtml(t.content)}</td>
+                        <td class="p-3 text-[11px] text-slate-400">${escapeHtml(t.date)}</td>
+                        <td class="p-3 flex flex-wrap gap-1">
+                            <button onclick="exportSingleTemplateDocPDF('${t.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
+                            ${t.link ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-sky-100 text-[#0f2942] text-[10px] font-bold">🔗 Link</a>` : ''}
+                            <button onclick="deleteTemplateDocItem('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin formatos tipo guardados aún.</td></tr>';
+            }
+
+            const lnBody = document.getElementById('law-notices-table-body');
+            if (lnBody) {
+                const items = filterByAccessibleBuildings(state.lawNotices || [], 'building');
+                lnBody.innerHTML = items.length ? items.map(n => {
+                    const isFine = n.sanctionType !== 'Aviso de Cortesía';
+                    const badge = isFine
+                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">${escapeHtml(n.sanctionType)}: ${n.fineAmount}</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Aviso de Cortesía</span>`;
+                    return `
+                        <tr class="border-b border-slate-100 text-xs">
+                            <td class="p-3"><p class="font-black text-[#0f2942]">${escapeHtml(n.id)}</p><p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(n.building)}</p></td>
+                            <td class="p-3"><p class="font-bold">${escapeHtml(n.unit)}</p><p class="text-[11px] text-slate-400">${escapeHtml(n.resident || 'Residente')}</p></td>
+                            <td class="p-3 font-semibold text-slate-700">${escapeHtml(n.cause)}</td>
+                            <td class="p-3">${badge}</td>
+                            <td class="p-3">${escapeHtml(n.date)}</td>
+                            <td class="p-3">
+                                <button onclick="exportSingleLawNoticePDF('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin notificaciones Ley N° 21.442 emitidas.</td></tr>';
+            }
+        }
+
+        function renderAllModules() {
+            renderMatrixModule();
+            renderDashboardModule();
+            renderShiftsModule();
+            renderStewardModule();
+            renderMetersModule();
+            renderAuditModule();
+            renderHolidaysModule();
+            renderSuppliesModule();
+            renderStaffLogModule();
+            renderVacationsModule();
+            renderStaffProfilesModule();
+            renderDocumentsModule();
+            renderTemplatesModule();
+        }
         window.addEventListener('DOMContentLoaded', () => {
             if (checkAndRenderPublicVerificationHash()) return;
             loadStateFromLocal();
