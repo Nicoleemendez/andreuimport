@@ -197,6 +197,23 @@
                 <!-- Acciones Rápidas y Controles Exclusivos Superadmin -->
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button onclick="openCatalogsModal()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold">
+                        📚 Catálogos
+                    </button>
+                    <button onclick="openBuildingsModal()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold">
+                        🏢 Comunidades
+                    </button>
+                    <button onclick="openUsersModal()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold">
+                        👥 Usuarios
+                    </button>
+                    <button onclick="document.getElementById('modal-brand')?.classList.remove('hidden')" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-extrabold">
+                        🏛️ Logo / Timbre
+                    </button>
+                    <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+
             <!-- Navegación de los 13 Módulos -->
             <nav class="bg-slate-50 border-t border-slate-200">
                 <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2">
@@ -252,7 +269,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-black text-[#0f2942]">1. Matriz de Control de Trabajos y Requerimientos</h2>
-                            <p class="text-xs text-slate-500">Registro operativo con categorías inteligentes, evidencia fotográfica, enlace externo y QR público.</p>
+                            <p class="text-xs text-slate-500">Gestiona requerimientos, proveedores, presupuestos y seguimiento operativo por comunidad.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="downloadModuleExcelTemplate('matrix')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📋 Plantilla Excel</button>
@@ -270,10 +287,7 @@
                             <select id="task-building" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
                         </div>
                         <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-[11px] font-bold text-slate-500 uppercase">Categoría *</label>
-                                <button type="button" onclick="openCatalogsModal()" class="text-[10px] font-extrabold text-[#569ba8] hover:underline">⚙️ Gestionar</button>
-                            </div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Categoría *</label>
                             <input type="text" id="task-type" list="dl-task-categories" required placeholder="Selecciona o escribe nueva..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                         </div>
                         <div class="md:col-span-2">
@@ -1130,17 +1144,18 @@
         </main>
 
         <!-- Asistente Virtual Perro Salchicha Negro con Rojo Fuego (EXCLUSIVA dentro del portal autenticado, fondo transparente y movible) -->
-        <div id="chloe-pet-widget" class="hidden fixed bottom-4 right-4 z-[95] select-none touch-none flex flex-col items-end" style="background: transparent; border: none; pointer-events: auto;">
-            <div id="chloe-panel" class="hidden mb-2 w-80 sm:w-96 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden cursor-default">
-                <div class="px-4 py-3 bg-gradient-to-r from-[#0f2942] to-[#1a3f63] text-white flex items-center justify-between">
-                    <div class="flex items-center gap-2">
+        <div id="chloe-pet-widget" class="hidden fixed bottom-4 right-4 z-[95] select-none flex flex-col items-end" style="background: transparent; border: none; pointer-events: auto;">
+            <!-- Ventana de Chat Flotante Separada y Arrastrable desde su Encabezado -->
+            <div id="chloe-panel" class="hidden fixed bottom-24 right-4 z-[98] w-80 sm:w-96 max-w-[92vw] max-h-[80vh] flex flex-col bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden cursor-default">
+                <div id="chloe-panel-header" class="px-4 py-3 bg-gradient-to-r from-[#0f2942] to-[#1a3f63] text-white flex items-center justify-between cursor-grab active:cursor-grabbing select-none touch-none">
+                    <div class="flex items-center gap-2 pointer-events-none">
                         <span class="text-lg">🐾</span>
                         <div>
                             <p class="text-xs font-black tracking-wide">Asesora Chloe • Ley N° 21.442</p>
-                            <p id="chloe-pet-status" class="text-[10px] text-sky-200 font-semibold">Lista para ayudarte</p>
+                            <p id="chloe-pet-status" class="text-[10px] text-sky-200 font-semibold">Arrastra aquí para mover • Lista</p>
                         </div>
                     </div>
-                    <button type="button" onclick="toggleChloePanel()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">✕</button>
+                    <button type="button" onclick="toggleChloePanel()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">✕</button>
                 </div>
 
                 <!-- Barra de Juguetes y Mini-Juego -->
@@ -1228,13 +1243,70 @@
                 <h3 class="text-base font-black text-[#0f2942]">🏢 Comunidades y Edificios Administrados</h3>
                 <button onclick="document.getElementById('modal-buildings').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-extrabold">✕</button>
             </div>
-            <form onsubmit="saveBuildingForm(event)" class="space-y-2.5">
-                <input type="text" id="new-building-name" required placeholder="Nombre Comunidad / Edificio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                <input type="text" id="new-building-rut" placeholder="RUT Comunidad (Ej: 65.123.456-7)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                <input type="text" id="new-building-address" placeholder="Dirección y Comuna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                <button type="submit" class="w-full py-2 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold">+ Agregar Comunidad</button>
+            <form id="building-form" onsubmit="saveBuildingForm(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                <input type="hidden" id="edit-building-id">
+                <input type="text" id="new-building-name" required placeholder="Nombre Comunidad / Edificio *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <input type="text" id="new-building-rut" required placeholder="RUT Comunidad (Ej: 65.123.456-7) *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <input type="text" id="new-building-address" required placeholder="Dirección y Comuna *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <div class="flex gap-2">
+                    <button type="submit" id="btn-save-building" class="flex-1 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">+ Agregar Comunidad</button>
+                    <button type="button" id="btn-cancel-edit-building" onclick="cancelEditBuilding()" class="hidden px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-extrabold">Cancelar</button>
+                </div>
             </form>
             <div id="buildings-modal-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Modal Catálogos Maestros (Categorías, Empresas/Proveedores y Trabajadores/Reemplazos) -->
+    <div id="modal-catalogs" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <h3 class="text-base font-black text-[#0f2942]">📚 Catálogos Maestros y Listas Auto-Guardadas</h3>
+                    <p class="text-[11px] text-slate-500">Todo lo que crees aquí o digites en los formularios queda guardado automáticamente para futuras asignaciones.</p>
+                </div>
+                <button onclick="document.getElementById('modal-catalogs').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-extrabold">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 1. Categorías (Urgencia, Mantenimiento, etc.) -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="text-xs font-black text-[#0f2942] uppercase">🏷️ Categorías</h4>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="new-catalog-category" placeholder="Ej: Urgencia, Mantenimiento..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <button type="button" onclick="addCatalogCategory()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">+</button>
+                    </div>
+                    <div id="catalog-categories-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+                </div>
+
+                <!-- 2. Empresas y Proveedores -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="text-xs font-black text-[#0f2942] uppercase">🏢 Empresas y Proveedores</h4>
+                    <div class="space-y-1.5">
+                        <input type="text" id="new-catalog-company-name" placeholder="Nombre Empresa / Proveedor *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <input type="text" id="new-catalog-company-cat" placeholder="Rubro (Ej: Ascensores, Gasfitería)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="new-catalog-company-rut" placeholder="RUT (Opcional)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                            <button type="button" onclick="addCatalogCompany()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">+</button>
+                        </div>
+                    </div>
+                    <div id="catalog-companies-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                </div>
+
+                <!-- 3. Trabajadores y Reemplazos -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="text-xs font-black text-[#0f2942] uppercase">👷 Trabajadores y Reemplazos</h4>
+                    <div class="space-y-1.5">
+                        <input type="text" id="new-catalog-worker-name" placeholder="Nombre Completo *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <input type="text" id="new-catalog-worker-rut" placeholder="RUT (Ej: 12.345.678-9)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="new-catalog-worker-role" placeholder="Cargo (Ej: Reemplazo, Conserje)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                            <button type="button" onclick="addCatalogWorker()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">+</button>
+                        </div>
+                    </div>
+                    <div id="catalog-workers-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2082,49 +2154,126 @@
         // 5. GESTIÓN SUPERADMIN DE COMUNIDADES Y USUARIOS
         // =====================================================================
         function openBuildingsModal() {
-            if (!isSuperAdmin()) return;
+            if (!isSuperAdmin()) return showToast('Solo el Superadmin puede gestionar comunidades.', 'error');
+            cancelEditBuilding();
             renderBuildingsModalList();
             document.getElementById('modal-buildings')?.classList.remove('hidden');
+        }
+
+        function cancelEditBuilding() {
+            const idEl = document.getElementById('edit-building-id');
+            if (idEl) idEl.value = '';
+            document.getElementById('building-form')?.reset();
+            const btn = document.getElementById('btn-save-building');
+            if (btn) btn.textContent = '+ Agregar Comunidad';
+            document.getElementById('btn-cancel-edit-building')?.classList.add('hidden');
         }
 
         function renderBuildingsModalList() {
             const box = document.getElementById('buildings-modal-list');
             if (!box) return;
             box.innerHTML = state.buildings.map(b => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                     <div>
                         <p class="font-extrabold text-[#0f2942]">${escapeHtml(b.name)}</p>
+                        <p class="text-[11px] font-bold text-[#569ba8]">RUT: ${escapeHtml(b.rut || 'Sin RUT')}</p>
                         <p class="text-[11px] text-slate-500">${escapeHtml(b.address || 'Sin dirección')}</p>
                     </div>
-                    <button onclick="deleteBuildingItem('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Eliminar</button>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="editBuildingItem('${b.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold">Editar</button>
+                        <button type="button" onclick="deleteBuildingItem('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Eliminar</button>
+                    </div>
                 </div>
             `).join('');
         }
 
+        function editBuildingItem(id) {
+            if (!isSuperAdmin()) return;
+            const b = state.buildings.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('edit-building-id').value = b.id;
+            document.getElementById('new-building-name').value = b.name || '';
+            document.getElementById('new-building-rut').value = b.rut || '';
+            document.getElementById('new-building-address').value = b.address || '';
+            const btn = document.getElementById('btn-save-building');
+            if (btn) btn.textContent = '💾 Guardar Cambios';
+            document.getElementById('btn-cancel-edit-building')?.classList.remove('hidden');
+        }
+
         function saveBuildingForm(event) {
             event.preventDefault();
-            if (!isSuperAdmin()) return;
+            if (!isSuperAdmin()) return showToast('Solo el Superadmin puede modificar comunidades.', 'error');
+            const editId = document.getElementById('edit-building-id')?.value || '';
             const name = document.getElementById('new-building-name').value.trim();
             const rut = (document.getElementById('new-building-rut')?.value || '').trim();
             const address = document.getElementById('new-building-address').value.trim();
-            if (!name) return;
-            if (state.buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
-                return showToast('Esa comunidad ya existe.', 'warning');
+            if (!name || !rut || !address) {
+                return showToast('Completa Nombre, RUT y Dirección de la comunidad.', 'warning');
             }
-            state.buildings.push({ id: 'b-' + Date.now(), name, rut, address });
-            event.target.reset();
+
+            if (editId) {
+                const idx = state.buildings.findIndex(b => b.id === editId);
+                if (idx < 0) return;
+                const duplicate = state.buildings.some(b => b.id !== editId && b.name.toLowerCase() === name.toLowerCase());
+                if (duplicate) return showToast('Ya existe otra comunidad con ese nombre.', 'warning');
+
+                const oldName = state.buildings[idx].name;
+                state.buildings[idx] = { ...state.buildings[idx], name, rut, address };
+
+                // Si cambió el nombre, propagar a usuarios y registros asociados
+                if (oldName !== name) {
+                    state.users.forEach(u => {
+                        if (Array.isArray(u.assignedBuildings)) {
+                            u.assignedBuildings = u.assignedBuildings.map(bn => bn === oldName ? name : bn);
+                        }
+                    });
+                    const collections = ['tasks', 'shifts', 'stewardReports', 'meterReadings', 'holidays', 'supplies', 'staffLogs', 'vacations', 'staffProfiles', 'aguinaldoReceipts', 'residenceCerts', 'templateDocs', 'lawNotices'];
+                    collections.forEach(key => {
+                        if (Array.isArray(state[key])) {
+                            state[key].forEach(item => {
+                                if (item.building === oldName) item.building = name;
+                            });
+                        }
+                    });
+                }
+                cancelEditBuilding();
+                showToast('Comunidad modificada y actualizada en toda la plataforma.');
+            } else {
+                if (state.buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+                    return showToast('Esa comunidad ya existe.', 'warning');
+                }
+                state.buildings.push({ id: 'b-' + Date.now(), name, rut, address });
+                event.target.reset();
+                showToast('Comunidad agregada correctamente.');
+            }
+
             syncCollectionToCloud();
             renderBuildingsModalList();
             populateAllBuildingSelectors();
-            showToast('Comunidad agregada correctamente.');
+            refreshCurrentUserPermissions();
+            renderAllModules();
         }
 
         function deleteBuildingItem(id) {
             if (!isSuperAdmin()) return;
+            const target = state.buildings.find(b => b.id === id);
             state.buildings = state.buildings.filter(b => b.id !== id);
+            if (target) {
+                state.users.forEach(u => {
+                    if (Array.isArray(u.assignedBuildings)) {
+                        u.assignedBuildings = u.assignedBuildings.filter(bn => bn !== target.name);
+                    }
+                });
+            }
+            if (document.getElementById('edit-building-id')?.value === id) {
+                cancelEditBuilding();
+            }
             syncCollectionToCloud();
             renderBuildingsModalList();
             populateAllBuildingSelectors();
+            refreshCurrentUserPermissions();
+            renderAllModules();
+            showToast('Comunidad eliminada.');
         }
 
         function openUsersModal() {
@@ -3812,49 +3961,17 @@ Extrae exactamente:
         // =====================================================================
         // 10. ASESORA VIRTUAL CHLOE (LEY N° 21.442, REGLAMENTO Y BUSCADOR)
         // =====================================================================
-        function toggleChloePanel() {
-            document.getElementById('chloe-panel')?.classList.toggle('hidden');
-        }
+        let __chloeDragMoved = false;
+        let __chloeScore = 0;
 
         function initChloeAdvisor() {
-            const box = document.getElementById('chloe-messages');
-            if (!box) return;
-            const allowed = getAccessibleBuildings();
-            box.innerHTML = `
-                <div class="p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
-                    <strong>¡Guau! Soy Chloe 🐾</strong>, tu asesora virtual experta en la <strong>Ley N° 21.442 de Copropiedad Inmobiliaria</strong> y su <strong>Reglamento (D.S. N° 7 MINVU)</strong>.<br><br>
-                    Puedo responder consultas legales o buscar información exclusivamente dentro de tus comunidades autorizadas: <span class="font-bold text-[#0f2942]">${escapeHtml(allowed.join(', ') || 'Sin comunidades asignadas')}</span>.
-                </div>
-            `;
+            const widget = document.getElementById('chloe-pet-widget');
+            if (widget) widget.classList.remove('hidden');
             enableChloeDragging();
-        }
-
-        let __chloeGameScore = 0;
-        let __chloeDragMoved = false;
-
-        function startChloeMiniGame() {
-            const area = document.getElementById('chloe-minigame-area');
-            if (!area) return;
-            area.classList.toggle('hidden');
-            moveChloeGameBall();
-        }
-
-        function moveChloeGameBall() {
-            const ball = document.getElementById('chloe-game-ball');
-            if (!ball) return;
-            const x = Math.floor(8 + Math.random() * 76);
-            const y = Math.floor(10 + Math.random() * 48);
-            ball.style.left = x + '%';
-            ball.style.top = y + '%';
-        }
-
-        function catchChloeGameBall() {
-            __chloeGameScore += 1;
-            const scoreEl = document.getElementById('chloe-score');
-            const statusEl = document.getElementById('chloe-pet-status');
-            if (scoreEl) scoreEl.textContent = String(__chloeGameScore);
-            if (statusEl) statusEl.textContent = `🎾 ¡Atrapada! Puntos: ${__chloeGameScore}`;
-            moveChloeGameBall();
+            const msgBox = document.getElementById('chloe-messages');
+            if (msgBox && msgBox.children.length === 0) {
+                appendChloeMessage('bot', '¡Hola! Soy <strong>Chloe</strong>, tu asesora virtual especializada en la <strong>Ley N° 21.442</strong>, su Reglamento (D.S. N° 7 MINVU) y buscadora de tus comunidades asignadas. ¡Arrástrame por la pantalla o pregúntame lo que necesites!');
+            }
         }
 
         function handleChloeAvatarClick() {
@@ -3865,12 +3982,124 @@ Extrae exactamente:
             toggleChloePanel();
         }
 
+        function appendChloeMessage(sender, htmlText) {
+            const box = document.getElementById('chloe-messages');
+            if (!box) return;
+            const div = document.createElement('div');
+            div.className = sender === 'user'
+                ? 'ml-auto max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm bg-[#0f2942] text-white font-semibold'
+                : 'mr-auto max-w-[90%] px-3 py-2 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-700 shadow-sm';
+            div.innerHTML = htmlText;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function chloeQuickAction(type) {
+            const status = document.getElementById('chloe-pet-status');
+            const messages = {
+                ball: { status: '¡Corriendo por la pelota! 🎾', reply: '¡Guau! ¡Atrapé la pelota! 🎾 ¿En qué módulo o consulta legal te ayudo hoy?' },
+                bone: { status: '¡Comiendo huesito! 🦴', reply: '¡Ñam, ñam! Gracias por el huesito 🦴. Estoy lista para buscar en tus comunidades.' },
+                plush: { status: '¡Jugando con peluche! 🧸', reply: '¡Qué suave está este peluche! 🧸' },
+                pet: { status: '¡Moviendo la cola feliz! ❤️', reply: '¡Gracias por los cariños! ❤️' }
+            };
+            const item = messages[type] || messages.pet;
+            if (status) status.textContent = item.status;
+            appendChloeMessage('bot', item.reply);
+        }
+
+        function startChloeMiniGame() {
+            const area = document.getElementById('chloe-minigame-area');
+            if (area) area.classList.toggle('hidden');
+            moveChloeGameBall();
+        }
+
+        function moveChloeGameBall() {
+            const ball = document.getElementById('chloe-game-ball');
+            if (!ball) return;
+            const x = 8 + Math.floor(Math.random() * 76);
+            const y = 8 + Math.floor(Math.random() * 58);
+            ball.style.left = x + '%';
+            ball.style.top = y + '%';
+        }
+
+        function catchChloeGameBall() {
+            __chloeScore++;
+            const scoreEl = document.getElementById('chloe-score');
+            if (scoreEl) scoreEl.textContent = String(__chloeScore);
+            const status = document.getElementById('chloe-pet-status');
+            if (status) status.textContent = `¡Punto para Chloe! Total: ${__chloeScore} 🎾`;
+            moveChloeGameBall();
+        }
+
+        function askChloePreset(question) {
+            const inp = document.getElementById('chloe-input');
+            if (inp) inp.value = question;
+            handleChloeChatSubmit({ preventDefault: () => {} });
+        }
+
+        function buildChloeLocalResponse(query) {
+            const q = String(query || '').toLowerCase();
+            if (q.includes('asamblea') || q.includes('quorum') || q.includes('quórum')) {
+                return '<strong>Asambleas (Ley N° 21.442, Arts. 14–16 y D.S. N° 7):</strong> Las sesiones ordinarias requieren quórum de mayoría absoluta en primera citación y se constituyen con los que asistan en segunda. También se permite votación telemática y consulta por escrito.';
+            }
+            if (q.includes('luz') || q.includes('moros') || q.includes('corte')) {
+                return '<strong>Morosidad y Suspensión (Ley N° 21.442, Art. 36):</strong> Con 3 o más cuotas impagas (continuas o discontinuas), el Comité puede autorizar la suspensión del suministro eléctrico, exceptuando hogares con personas electrodependientes.';
+            }
+            if (q.includes('reserva') || q.includes('fondo')) {
+                return '<strong>Fondo Común de Reserva (Ley N° 21.442, Art. 39):</strong> Se forma con un recargo mínimo del 5% sobre los gastos comunes ordinarios, más multas e intereses, para atender mantenciones urgentes, certificaciones e imprevistos.';
+            }
+            if (q.includes('resumen') || q.includes('comunidad') || q.includes('portal') || q.includes('buscar')) {
+                const allowed = getAccessibleBuildings();
+                const tasksCount = filterByAccessibleBuildings(state.tasks, 'building').length;
+                const shiftsCount = filterByAccessibleBuildings(state.shifts, 'building').length;
+                const metersCount = filterByAccessibleBuildings(state.meterReadings, 'building').length;
+                return `<strong>Resumen de tu Portal:</strong><br>• Comunidades asignadas: ${escapeHtml(allowed.join(', ') || 'Ninguna')}<br>• Requerimientos: ${tasksCount}<br>• Turnos Extras: ${shiftsCount}<br>• Lecturas Agua Caliente: ${metersCount}`;
+            }
+            return `¡Guau! Registré tu consulta sobre <em>"${escapeHtml(query)}"</em>. Puedes usar los botones rápidos de <strong>Asambleas</strong>, <strong>Morosidad</strong>, <strong>Reserva</strong> o <strong>Mi Portal</strong> para ver información inmediata de la Ley N° 21.442 y tus comunidades.`;
+        }
+
+        function handleChloeChatSubmit(event) {
+            if (event && typeof event.preventDefault === 'function') event.preventDefault();
+            const inp = document.getElementById('chloe-input');
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            appendChloeMessage('user', escapeHtml(text));
+            inp.value = '';
+            const status = document.getElementById('chloe-pet-status');
+            if (status) status.textContent = '🐾 Chloe está pensando...';
+            setTimeout(() => {
+                appendChloeMessage('bot', buildChloeLocalResponse(text));
+                if (status) status.textContent = 'Arrastra aquí para mover • Lista';
+            }, 350);
+        }
+
+        function toggleChloePanel() {
+            const panel = document.getElementById('chloe-panel');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (willOpen) {
+                // Asegurar que el panel siempre aparezca visible dentro de la pantalla
+                panel.style.maxWidth = '92vw';
+                panel.style.maxHeight = '80vh';
+                const rect = panel.getBoundingClientRect();
+                if (rect.width === 0 || rect.left < 0 || rect.top < 0 || rect.right > window.innerWidth || rect.bottom > window.innerHeight) {
+                    panel.style.left = 'auto';
+                    panel.style.top = 'auto';
+                    panel.style.right = '16px';
+                    panel.style.bottom = '96px';
+                }
+            }
+        }
         function enableChloeDragging() {
             const widget = document.getElementById('chloe-pet-widget');
             const avatarBtn = document.getElementById('chloe-avatar-btn');
+            const panel = document.getElementById('chloe-panel');
+            const panelHeader = document.getElementById('chloe-panel-header');
             if (!widget || widget.dataset.dragReady === '1') return;
             widget.dataset.dragReady = '1';
 
+            // 1. Arrastrar el perrito salchicha
             let isDragging = false;
             let startX = 0, startY = 0, origX = 0, origY = 0;
 
@@ -3917,214 +4146,51 @@ Extrae exactamente:
                 if (isDragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
             }, { passive: true });
             window.addEventListener('touchend', onUp);
-        }
 
-        function chloeQuickAction(action) {
-            const st = document.getElementById('chloe-pet-status');
-            if (!st) return;
-            const msgs = {
-                ball: '🎾 ¡Chloe atrapó la pelota calipso feliz!',
-                bone: '🦴 ¡Chloe disfruta su huesito premio!',
-                plush: '🧸 ¡Chloe abraza su peluche favorito!',
-                pet: '❤️ ¡Chloe mueve la colita agradecida!'
-            };
-            st.textContent = msgs[action] || 'Lista para ayudarte';
-        }
+            // 2. Arrastrar la ventana del chat flotante desde su encabezado
+            if (panel && panelHeader) {
+                let isPanelDragging = false;
+                let pStartX = 0, pStartY = 0, pOrigX = 0, pOrigY = 0;
 
-        function askChloePreset(question) {
-            const inp = document.getElementById('chloe-input');
-            if (inp) inp.value = question;
-            handleChloeChatSubmit({ preventDefault: () => {} });
-        }
+                const onPanelDown = (clientX, clientY, target) => {
+                    if (target.closest('button')) return;
+                    isPanelDragging = true;
+                    const rect = panel.getBoundingClientRect();
+                    pStartX = clientX;
+                    pStartY = clientY;
+                    pOrigX = rect.left;
+                    pOrigY = rect.top;
+                    panel.style.right = 'auto';
+                    panel.style.bottom = 'auto';
+                    panel.style.left = pOrigX + 'px';
+                    panel.style.top = pOrigY + 'px';
+                };
 
-        async function askChloeGeminiAI(userQuery) {
-            const allowed = getAccessibleBuildings();
-            const tasks = filterByAccessibleBuildings(state.tasks, 'building');
-            const shifts = filterByAccessibleBuildings(state.shifts, 'building');
-            const meters = filterByAccessibleBuildings(state.meterReadings, 'building');
-            const staff = filterByAccessibleBuildings(state.staffProfiles, 'building');
-            const docs = filterByAccessibleBuildings(state.aguinaldoReceipts || [], 'building');
-            const notices = filterByAccessibleBuildings(state.lawNotices || [], 'building');
+                const onPanelMove = (clientX, clientY) => {
+                    if (!isPanelDragging) return;
+                    const dx = clientX - pStartX;
+                    const dy = clientY - pStartY;
+                    const maxX = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+                    const maxY = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
+                    panel.style.left = Math.min(maxX, Math.max(8, pOrigX + dx)) + 'px';
+                    panel.style.top = Math.min(maxY, Math.max(8, pOrigY + dy)) + 'px';
+                };
 
-            const contextSummary = `Comunidades asignadas al usuario: ${allowed.join(', ') || 'Ninguna'}.
-Requerimientos en Matriz (${tasks.length}): ${tasks.slice(0, 8).map(t => `${t.id} [${t.building}] ${t.title} (${t.status})`).join(' | ') || 'Sin registros'}.
-Turnos Extras (${shifts.length}), Lecturas Agua (${meters.length}), Fichas Personal (${staff.length}), Recibos Aguinaldo (${docs.length}), Notificaciones Ley 21.442 (${notices.length}).`;
+                const onPanelUp = () => {
+                    isPanelDragging = false;
+                };
 
-            const systemPrompt = `Eres Chloe, una simpática perrita salchicha negro con rojo fuego y asesora virtual experta en administración de condominios en Chile, Ley N° 21.442 de Copropiedad Inmobiliaria y su Reglamento (D.S. N° 7 MINVU).
-Responde siempre en español, de forma clara, precisa y concisa (máximo 1 o 2 párrafos cortos con viñetas si ayuda).
-Si te preguntan por datos de la comunidad, usa EXCLUSIVAMENTE este contexto filtrado a las comunidades asignadas del usuario (nunca inventes datos de otras comunidades):
-${contextSummary}`;
+                panelHeader.addEventListener('mousedown', (e) => onPanelDown(e.clientX, e.clientY, e.target));
+                window.addEventListener('mousemove', (e) => onPanelMove(e.clientX, e.clientY));
+                window.addEventListener('mouseup', onPanelUp);
 
-            const apiKey = '';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            for (let attempt = 0; attempt < 2; attempt++) {
-                try {
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: userQuery }] }],
-                            systemInstruction: { parts: [{ text: systemPrompt }] }
-                        })
-                    });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const json = await res.json();
-                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) return escapeHtml(text).replace(/\n/g, '<br>');
-                } catch (e) {
-                    await new Promise(r => setTimeout(r, 700 * Math.pow(2, attempt)));
-                }
-            }
-            return null;
-        }
-
-        async function handleChloeChatSubmit(event) {
-            if (event && event.preventDefault) event.preventDefault();
-            const inp = document.getElementById('chloe-input');
-            const box = document.getElementById('chloe-messages');
-            const st = document.getElementById('chloe-pet-status');
-            if (!inp || !box || !inp.value.trim()) return;
-            const q = inp.value.trim();
-            inp.value = '';
-
-            box.innerHTML += `<div class="ml-8 p-2.5 rounded-2xl bg-[#0f2942] text-white font-semibold">${escapeHtml(q)}</div>`;
-            const typingId = 'chloe-typing-' + Date.now();
-            box.innerHTML += `<div id="${typingId}" class="mr-4 p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-[#0f2942] font-semibold animate-pulse">🐾 Chloe está pensando...</div>`;
-            box.scrollTop = box.scrollHeight;
-            if (st) st.textContent = 'Consultando IA y tu portal...';
-
-            const aiReply = await askChloeGeminiAI(q);
-            const finalReply = aiReply || buildChloeLocalResponse(q);
-
-            const typingEl = document.getElementById(typingId);
-            if (typingEl) typingEl.remove();
-
-            box.innerHTML += `<div class="mr-4 p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">${finalReply}</div>`;
-            box.scrollTop = box.scrollHeight;
-            if (st) st.textContent = 'Lista para ayudarte';
-        }
-
-        function buildChloeLocalResponse(query) {
-            const q = query.toLowerCase();
-            const allowed = getAccessibleBuildings();
-
-            if (q.includes('asamblea') || q.includes('quorum') || q.includes('quórum') || q.includes('telem')) {
-                return `<strong>📘 Ley N° 21.442 (Arts. 14–16) y Reglamento D.S. N° 7 MINVU:</strong><br>
-                • <strong>Asamblea Ordinaria:</strong> Se constituye en primera citación con al menos el <strong>33%</strong> de los derechos del condominio y adopta acuerdos por mayoría absoluta de los asistentes.<br>
-                • <strong>Asamblea Extraordinaria:</strong> Exige mayoría absoluta (50%+1) o quórum reforzado del <strong>66%</strong> para materias estructurales o enajenación de bienes comunes.<br>
-                • <strong>Modalidad Telemática y Consulta por Escrito:</strong> Permitidas expresamente en el Reglamento siempre que se acredite identidad y participación simultánea de los copropietarios.`;
-            }
-            if (q.includes('fondo') || q.includes('reserva') || q.includes('gasto')) {
-                return `<strong>💰 Fondo Común de Reserva (Art. 39 Ley N° 21.442):</strong><br>
-                Todo condominio debe mantener un Fondo Común de Reserva para mantenciones mayores, reparaciones urgentes y certificaciones (ascensores, calderas, sello verde), financiado con el porcentaje fijado en el Reglamento de Copropiedad y los intereses/multas recaudados.`;
-            }
-            if (q.includes('corte') || q.includes('luz') || q.includes('moros') || q.includes('ejecutivo')) {
-                return `<strong>⚡ Morosidad, Mérito Ejecutivo y Corte de Suministro (Arts. 6 y 36 Ley N° 21.442):</strong><br>
-                • El aviso de cobro firmado por el administrador tiene <strong>mérito ejecutivo</strong>.<br>
-                • Con acuerdo del Comité de Administración, puede suspenderse el suministro eléctrico o de telecomunicaciones desde la <strong>3ª cuota impaga</strong> (continua o discontinua), salvo respecto de personas <strong>electrodependientes</strong> inscritas.`;
-            }
-            if (q.includes('comite') || q.includes('comité') || q.includes('minvu') || q.includes('seguro') || q.includes('emergencia')) {
-                return `<strong>🏛️ Comité, Registro MINVU, Seguros y Plan de Emergencia:</strong><br>
-                • <strong>Comité de Administración (Art. 17):</strong> Mínimo 3 y máximo 5 miembros copropietarios (o cónyuge/conviviente civil/representante autorizado).<br>
-                • <strong>Registro Nacional MINVU (Art. 82):</strong> Obligatorio para todo administrador a título oneroso.<br>
-                • <strong>Seguro Colectivo contra Incendio (Art. 43) y Plan de Emergencia (Art. 40):</strong> Obligatorios y actualizables anualmente ante Bomberos y Carabineros.`;
-            }
-
-            const tasks = filterByAccessibleBuildings(state.tasks, 'building');
-            const shifts = filterByAccessibleBuildings(state.shifts, 'building');
-            const meters = filterByAccessibleBuildings(state.meterReadings, 'building');
-            const staff = filterByAccessibleBuildings(state.staffProfiles, 'building');
-
-            const matchingTasks = tasks.filter(t => `${t.id} ${t.title} ${t.type} ${t.company} ${t.building}`.toLowerCase().includes(q));
-            if (matchingTasks.length) {
-                return `<strong>🔎 Encontré ${matchingTasks.length} requerimiento(s) en tus comunidades:</strong><br>` +
-                    matchingTasks.slice(0, 4).map(t => `• <strong>${escapeHtml(t.id)}</strong> [${escapeHtml(t.building)}]: ${escapeHtml(t.title)} (${escapeHtml(t.status)})`).join('<br>');
-            }
-
-            return `<strong>📊 Resumen de tus comunidades asignadas (${escapeHtml(allowed.join(', ') || 'Ninguna')}):</strong><br>
-            • Requerimientos en Matriz: <strong>${tasks.length}</strong> (${tasks.filter(t => t.status !== 'Completado').length} activos)<br>
-            • Turnos Extras / Reemplazos: <strong>${shifts.length}</strong><br>
-            • Lecturas Agua Caliente: <strong>${meters.length}</strong><br>
-            • Fichas de Personal: <strong>${staff.length}</strong><br>
-            <span class="text-[11px] text-slate-500">También puedes consultarme por artículos de la Ley N° 21.442 o su Reglamento D.S. N° 7 MINVU.</span>`;
-        }
-
-        // =====================================================================
-        // 11. VISTA PÚBLICA QR (#public=...) E INICIALIZACIÓN DE LA APLICACIÓN
-        // =====================================================================
-        function checkAndRenderPublicVerificationHash() {
-            const hash = window.location.hash || '';
-            if (!hash.startsWith('#public=')) return false;
-            try {
-                const encoded = hash.slice(8);
-                const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-                document.body.innerHTML = `
-                    <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-                        <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-                            <div class="p-6 border-b border-slate-100 text-center">
-                                <div class="w-56 h-16 mx-auto mb-2">${getDefaultAndreuSvgMarkup()}</div>
-                                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold uppercase">
-                                    Verificación Pública Digital • ${escapeHtml(data.folio || 'ANDREÜ')}
-                                </span>
-                            </div>
-                            <div class="p-6 space-y-3 text-xs">
-                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Comunidad</p>
-                                    <p class="text-sm font-black text-[#0f2942]">${escapeHtml(data.community || '-')}</p>
-                                </div>
-                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Detalle / Título</p>
-                                    <p class="text-sm font-extrabold text-slate-800">${escapeHtml(data.title || '-')}</p>
-                                    <p class="text-slate-600 mt-1">${escapeHtml(data.detail || '')}</p>
-                                </div>
-                                <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-50 border border-sky-200">
-                                    <span class="font-bold text-[#0f2942]">Estado:</span>
-                                    <span class="font-black text-[#569ba8]">${escapeHtml(data.status || 'Verificado')}</span>
-                                </div>
-                                ${data.link ? `<a href="${escapeHtml(data.link)}" target="_blank" rel="noopener" class="block text-center py-2.5 rounded-xl bg-[#0f2942] text-white font-extrabold">Abrir Enlace Adjunto</a>` : ''}
-                                ${data.image ? `<img src="${data.image}" alt="Evidencia" class="w-full max-h-64 object-contain rounded-2xl border border-slate-200">` : ''}
-                                <p class="text-[10px] text-center text-slate-400 pt-2">Documento verificado por ANDREÜ Asesoría y Administración Limitada • RUT 77.729.716-3</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function renderAllModules() {
-            renderMatrixModule();
-            renderDashboardModule();
-            renderShiftsModule();
-            renderStewardModule();
-            renderMetersModule();
-            renderAuditModule();
-            renderHolidaysModule();
-            renderSuppliesModule();
-            renderStaffLogModule();
-            renderVacationsModule();
-            renderStaffProfilesModule();
-            renderDocumentsModule();
-        }
-
-        // =====================================================================
-        // 9C. MÓDULO 13: FORMATOS TIPO Y NOTIFICACIONES LEY N° 21.442
-        // =====================================================================
-        function toggleLawNoticeFineFields() {
-            const type = document.getElementById('ln-sanction-type')?.value || 'Aviso de Cortesía';
-            const wrap = document.getElementById('ln-fine-amount-wrap');
-            const inp = document.getElementById('ln-fine-amount');
-            if (!wrap || !inp) return;
-            if (type === 'Aviso de Cortesía') {
-                wrap.classList.add('hidden');
-                inp.required = false;
-                inp.value = '';
-            } else {
-                wrap.classList.remove('hidden');
-                inp.required = true;
+                panelHeader.addEventListener('touchstart', (e) => {
+                    if (e.touches[0]) onPanelDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (isPanelDragging && e.touches[0]) onPanelMove(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchend', onPanelUp);
             }
         }
 
@@ -4387,6 +4453,72 @@ ${contextSummary}`;
             renderDocumentsModule();
             renderTemplatesModule();
         }
+
+        function checkAndRenderPublicVerificationHash() {
+            const hash = window.location.hash || '';
+            if (!hash.startsWith('#public=')) return false;
+            try {
+                const encoded = hash.slice('#public='.length);
+                const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                const data = JSON.parse(jsonStr);
+                document.body.innerHTML = `
+                    <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+                        <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+                            <div class="p-6 bg-[#0f2942] text-white text-center space-y-1">
+                                <p class="text-xs font-extrabold uppercase tracking-widest text-sky-200">Verificación Digital Oficial</p>
+                                <h1 class="text-lg font-black">ANDREÜ Asesoría y Administración</h1>
+                                <p class="text-[11px] text-slate-300">RUT 77.729.716-3</p>
+                            </div>
+                            <div class="p-6 space-y-4 text-xs">
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase">Folio</p>
+                                        <p class="text-sm font-black text-[#0f2942]">${escapeHtml(data.folio || '-')}</p>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold">
+                                        ${escapeHtml(data.status || 'Verificado')}
+                                    </span>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Comunidad / Edificio</p>
+                                    <p class="font-bold text-[#569ba8] text-sm">${escapeHtml(data.community || '-')}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Documento / Requerimiento</p>
+                                    <p class="font-extrabold text-slate-800 text-sm">${escapeHtml(data.title || '-')}</p>
+                                </div>
+                                ${data.detail ? `
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Detalle</p>
+                                    <p class="text-slate-700 font-medium">${escapeHtml(data.detail)}</p>
+                                </div>` : ''}
+                                ${data.link ? `
+                                <div>
+                                    <a href="${escapeHtml(data.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 font-extrabold">
+                                        🔗 Abrir Enlace de Referencia
+                                    </a>
+                                </div>` : ''}
+                                ${data.image ? `
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Evidencia Adjunta</p>
+                                    <img src="${escapeHtml(data.image)}" alt="Evidencia" class="w-full max-h-64 object-contain rounded-2xl border border-slate-200">
+                                </div>` : ''}
+                                <div class="pt-3 border-t border-slate-100 flex justify-center">
+                                    <a href="${window.location.href.split('#')[0]}" class="px-4 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white font-extrabold">
+                                        Ir al Portal Privado
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return true;
+            } catch (e) {
+                console.warn('No se pudo decodificar el enlace público:', e);
+                return false;
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             if (checkAndRenderPublicVerificationHash()) return;
             loadStateFromLocal();
