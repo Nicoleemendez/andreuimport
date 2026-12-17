@@ -208,6 +208,15 @@
                     <button onclick="document.getElementById('modal-brand')?.classList.remove('hidden')" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-extrabold">
                         🏛️ Logo / Timbre
                     </button>
+                    <button onclick="downloadBackupJSON()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold" title="Exportar respaldo completo JSON">
+                        💾 Respaldo JSON
+                    </button>
+                    <label class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold cursor-pointer" title="Importar respaldo JSON">
+                        📂 Importar JSON <input type="file" accept=".json,application/json" onchange="loadBackupJSON(event)" class="hidden">
+                    </label>
+                    <button onclick="exportStandaloneHTML()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#0f2942] border border-cyan-200 text-xs font-extrabold" title="Descargar plataforma en HTML">
+                        🌐 HTML
+                    </button>
                     <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
                         Cerrar Sesión
                     </button>
@@ -1764,69 +1773,13 @@
         }
 
         function renderBrandLogos() {
-            const boxes = ['login-brand-logo-box', 'header-brand-logo-box'];
-            boxes.forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (state.brandLogo) {
-                    el.innerHTML = `<img src="${state.brandLogo}" alt="ANDREÜ" class="w-full h-full object-contain">`;
-                } else {
-                    el.innerHTML = getDefaultAndreuSvgMarkup();
-                }
-            });
-        }
-
-        function handleBrandImageUpload(key, event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                state[key] = reader.result;
-                renderBrandLogos();
-                syncCollectionToCloud();
-                showToast('Identidad visual actualizada.');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function resetBrandAssets() {
-            state.brandLogo = '';
-            state.brandStamp = '';
-            cachedCrispLogoPng = null;
-            renderBrandLogos();
-            syncCollectionToCloud();
-            showToast('Logotipo ilustrado oficial restaurado.');
-        }
-
-        function generateQRCodeDataUrl(text) {
-            try {
-                if (!window.QRious) return null;
-                const qr = new QRious({ value: text, size: 160, level: 'M' });
-                return qr.toDataURL('image/png');
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function buildPublicVerificationUrl(payloadObj) {
-            try {
-                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj))));
-                const base = window.location.href.split('#')[0];
-                return `${base}#public=${encoded}`;
-            } catch (e) {
-                return window.location.href;
-            }
-        }
-
-        function copyPublicShareLink(payloadObj) {
-            const url = buildPublicVerificationUrl(payloadObj);
-            const inp = document.createElement('textarea');
-            inp.value = url;
-            document.body.appendChild(inp);
-            inp.select();
-            document.execCommand('copy');
-            document.body.removeChild(inp);
-            showToast('🔗 Link público copiado al portapapeles.');
+            const loginBox = document.getElementById('login-brand-logo-box');
+            const headerBox = document.getElementById('header-brand-logo-box');
+            const markup = state.brandLogo
+                ? `<img src="${escapeHtml(state.brandLogo)}" alt="Logo ANDREÜ" class="w-full h-full object-contain">`
+                : getDefaultAndreuSvgMarkup();
+            if (loginBox) loginBox.innerHTML = markup;
+            if (headerBox) headerBox.innerHTML = markup;
         }
 
         async function drawAndreuVectorLogoInPDF(doc, x, y, width, height) {
@@ -1838,37 +1791,95 @@
             }
             const png = await buildCrispAndreuLogoPng();
             if (png) {
-                doc.addImage(png, 'PNG', x, y, width, height);
+                try {
+                    doc.addImage(png, 'PNG', x, y, width, height);
+                    return;
+                } catch (e) {}
+            }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.setTextColor(86, 155, 168);
+            doc.text('ANDREÜ', x, y + 8);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(128, 130, 133);
+            doc.text('Asesoria y administración.', x, y + 12.5);
+        }
+
+        function generateQRCodeDataUrl(url) {
+            try {
+                if (!window.QRious || !url) return '';
+                const qr = new QRious({ value: url, size: 180, level: 'M' });
+                return qr.toDataURL('image/png');
+            } catch (e) {
+                return '';
             }
         }
 
-        function drawOfficialCircularStampInPDF(doc, centerX, centerY, radius = 15) {
+        function buildPublicVerificationUrl(payload) {
+            try {
+                const base = window.location.href.split('#')[0];
+                const json = JSON.stringify(payload || {});
+                const encoded = btoa(unescape(encodeURIComponent(json)));
+                return `${base}#public=${encoded}`;
+            } catch (e) {
+                return window.location.href.split('#')[0];
+            }
+        }
+
+        function copyPublicShareLink(payload) {
+            const url = buildPublicVerificationUrl(payload);
+            const tmp = document.createElement('textarea');
+            tmp.value = url;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(tmp);
+            showToast('Link público copiado al portapapeles.');
+        }
+
+        function drawOfficialCircularStampInPDF(doc, centerX, centerY, radius = 14.5) {
             if (state.brandStamp) {
                 try {
                     doc.addImage(state.brandStamp, 'PNG', centerX - radius, centerY - radius, radius * 2, radius * 2);
                     return;
                 } catch (e) {}
             }
-            doc.setDrawColor(15, 41, 66);
-            doc.setLineWidth(0.9);
-            doc.circle(centerX, centerY, radius);
+            // Timbre circular corporativo de doble anillo con paleta exacta del logo
             doc.setDrawColor(86, 155, 168);
-            doc.setLineWidth(0.45);
-            doc.circle(centerX, centerY, radius - 1.8);
+            doc.setLineWidth(1.0);
+            doc.circle(centerX, centerY, radius);
+            doc.setDrawColor(218, 215, 212);
+            doc.setLineWidth(0.5);
+            doc.circle(centerX, centerY, radius - 1.5);
+            doc.setDrawColor(86, 155, 168);
+            doc.setLineWidth(0.25);
+            doc.circle(centerX, centerY, radius - 2.3);
+
+            // Líneas horizontales internas del timbre
+            doc.setDrawColor(218, 215, 212);
+            doc.setLineWidth(0.3);
+            doc.line(centerX - radius + 3.2, centerY - 2.6, centerX + radius - 3.2, centerY - 2.6);
+            doc.line(centerX - radius + 3.2, centerY + 3.4, centerX + radius - 3.2, centerY + 3.4);
 
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.5);
-            doc.setTextColor(15, 41, 66);
+            doc.setFontSize(7.8);
+            doc.setTextColor(86, 155, 168);
             doc.text('ANDREÜ', centerX, centerY - 4.2, { align: 'center' });
 
-            doc.setFontSize(5.5);
-            doc.setTextColor(86, 155, 168);
-            doc.text('ADMINISTRACIÓN', centerX, centerY - 0.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(4.9);
+            doc.setTextColor(74, 77, 80);
+            doc.text('ADMINISTRACIÓN', centerX, centerY + 0.3, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(4.4);
+            doc.setTextColor(128, 130, 133);
+            doc.text('DOCUMENTO APROBADO', centerX, centerY + 2.4, { align: 'center' });
 
-            doc.setFontSize(5);
-            doc.setTextColor(80, 82, 85);
-            doc.text('TIMBRE OFICIAL', centerX, centerY + 3.2, { align: 'center' });
-            doc.text('RUT 77.729.716-3', centerX, centerY + 6.8, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(4.6);
+            doc.setTextColor(128, 130, 133);
+            doc.text('RUT 77.729.716-3', centerX, centerY + 6.4, { align: 'center' });
         }
 
         async function createEditorialPDF({ title, subtitle, community, tables = [], qrUrl = '', refLink = '', evidenceImage = '', orientation = 'p', fileName = 'Reporte_ANDREU.pdf' }) {
@@ -1876,77 +1887,173 @@
             const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
             const pageW = doc.internal.pageSize.getWidth();
             const pageH = doc.internal.pageSize.getHeight();
+            const margin = 15;
 
-            await drawAndreuVectorLogoInPDF(doc, 14, 10, 52, 15.5);
+            // Papelería ejecutiva superior (franja fina con colores exactos del logo)
+            doc.setFillColor(86, 155, 168);
+            doc.rect(0, 0, pageW, 3.2, 'F');
+            doc.setFillColor(218, 215, 212);
+            doc.rect(0, 3.2, pageW, 0.9, 'F');
 
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.setTextColor(15, 41, 66);
-            doc.text(String(title || 'INFORME OPERATIVO').toUpperCase(), pageW - 14, 16, { align: 'right' });
+            // Logotipo oficial ANDREÜ a la izquierda
+            await drawAndreuVectorLogoInPDF(doc, margin, 10, 56, 16.7);
 
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.5);
-            doc.setTextColor(86, 155, 168);
-            doc.text(`${community || 'Comunidad Asignada'} • Emitido: ${new Date().toLocaleDateString('es-CL')}`, pageW - 14, 21.5, { align: 'right' });
-
-            doc.setDrawColor(86, 155, 168);
-            doc.setLineWidth(0.6);
-            doc.line(14, 28, pageW - 14, 28);
-
-            let cursorY = 33;
-            if (subtitle) {
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9);
-                doc.setTextColor(60, 65, 75);
-                doc.text(subtitle, 14, cursorY);
-                cursorY += 5;
+            // Separador vertical sutil entre logo y bloque documental
+            const dividerX = pageW * 0.48;
+            if (orientation === 'p' && pageW >= 200) {
+                doc.setDrawColor(218, 215, 212);
+                doc.setLineWidth(0.35);
+                doc.line(dividerX, 11, dividerX, 27.5);
             }
 
+            // Bloque derecho de título y metadatos
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.2);
+            doc.setTextColor(86, 155, 168);
+            doc.text('DOCUMENTO OFICIAL DE GESTIÓN', pageW - margin, 12.5, { align: 'right' });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(74, 77, 80);
+            const titleLines = doc.splitTextToSize(String(title || 'INFORME OPERATIVO').toUpperCase(), (pageW - dividerX) - margin + 18);
+            doc.text(titleLines[0], pageW - margin, 17.8, { align: 'right' });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.2);
+            doc.setTextColor(86, 155, 168);
+            doc.text(String(community || 'Comunidad Asignada'), pageW - margin, 22.8, { align: 'right' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.2);
+            doc.setTextColor(128, 130, 133);
+            doc.text(`Emitido: ${new Date().toLocaleDateString('es-CL')}  •  ANDREÜ Asesoría y Administración`, pageW - margin, 27, { align: 'right' });
+
+            // Línea divisoria editorial con acento calipso izquierdo
+            doc.setDrawColor(218, 215, 212);
+            doc.setLineWidth(0.35);
+            doc.line(margin, 32, pageW - margin, 32);
+            doc.setDrawColor(86, 155, 168);
+            doc.setLineWidth(1.1);
+            doc.line(margin, 32, margin + 28, 32);
+
+            let cursorY = 39;
+
+            // Subtítulo en franja ejecutiva minimalista con barra lateral calipso
+            if (subtitle) {
+                doc.setFillColor(246, 250, 251);
+                doc.rect(margin, cursorY - 4.8, pageW - (margin * 2), 9.2, 'F');
+                doc.setFillColor(86, 155, 168);
+                doc.rect(margin, cursorY - 4.8, 1.8, 9.2, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.6);
+                doc.setTextColor(74, 77, 80);
+                doc.text(String(subtitle), margin + 5, cursorY + 1);
+                cursorY += 10.5;
+            }
+
+            // Tablas con estética ejecutiva limpia (líneas horizontales finas, sin bordes pesados)
             tables.forEach(tbl => {
                 doc.autoTable({
                     startY: cursorY,
                     head: [tbl.head],
                     body: tbl.body,
-                    margin: { left: 14, right: 14, bottom: 42 },
-                    styles: { fontSize: 8, cellPadding: 2.5, textColor: [30, 41, 59] },
-                    headStyles: { fillColor: [15, 41, 66], textColor: [255, 255, 255], fontStyle: 'bold' },
-                    alternateRowStyles: { fillColor: [248, 250, 252] }
+                    margin: { left: margin, right: margin, bottom: 48 },
+                    styles: {
+                        font: 'helvetica',
+                        fontSize: 8.1,
+                        cellPadding: { top: 3.3, right: 3.5, bottom: 3.3, left: 3.5 },
+                        textColor: [74, 77, 80],
+                        lineColor: [230, 232, 234],
+                        lineWidth: { bottom: 0.25, top: 0, left: 0, right: 0 },
+                        valign: 'middle'
+                    },
+                    headStyles: {
+                        fillColor: [86, 155, 168],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        fontSize: 8,
+                        cellPadding: { top: 3.5, right: 3.5, bottom: 3.5, left: 3.5 },
+                        lineWidth: 0
+                    },
+                    alternateRowStyles: { fillColor: [248, 251, 252] },
+                    columnStyles: {
+                        0: { fontStyle: 'bold', textColor: [74, 77, 80] }
+                    }
                 });
-                cursorY = (doc.lastAutoTable?.finalY || cursorY) + 6;
+                cursorY = (doc.lastAutoTable?.finalY || cursorY) + 7.5;
             });
 
-            if (evidenceImage && cursorY < pageH - 65) {
+            // Evidencia fotográfica en marco limpio y proporcionado
+            if (evidenceImage && cursorY < pageH - 76) {
                 try {
                     doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(8);
-                    doc.setTextColor(15, 41, 66);
-                    doc.text('Evidencia Fotográfica Adjunta:', 14, cursorY + 3);
-                    doc.addImage(evidenceImage, 'JPEG', 14, cursorY + 5, 46, 34);
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(86, 155, 168);
+                    doc.text('ANEXO FOTOGRÁFICO / EVIDENCIA DE RESPALDO', margin, cursorY + 2);
+                    doc.setDrawColor(218, 215, 212);
+                    doc.setLineWidth(0.35);
+                    doc.roundedRect(margin, cursorY + 4, 52, 36, 1.5, 1.5, 'S');
+                    doc.addImage(evidenceImage, 'JPEG', margin + 1.5, cursorY + 5.5, 49, 33);
                 } catch (e) {}
             }
 
+            // Bloque inferior de verificación QR (solo lectura)
             if (qrUrl) {
                 const qrData = generateQRCodeDataUrl(qrUrl);
                 if (qrData) {
-                    doc.addImage(qrData, 'PNG', 14, pageH - 36, 22, 22);
+                    doc.setFillColor(246, 250, 251);
+                    doc.setDrawColor(218, 215, 212);
+                    doc.setLineWidth(0.35);
+                    doc.roundedRect(margin, pageH - 42, 102, 26, 2, 2, 'FD');
+                    doc.addImage(qrData, 'PNG', margin + 2.5, pageH - 40, 22, 22);
+
                     doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(7);
-                    doc.setTextColor(15, 41, 66);
-                    doc.text('Verificación Digital QR', 38, pageH - 27);
-                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.6);
                     doc.setTextColor(86, 155, 168);
-                    doc.text(refLink ? `Enlace: ${refLink.slice(0, 58)}` : 'Escanea para ver ficha en línea', 38, pageH - 22);
+                    doc.text('VERIFICACIÓN DIGITAL DE AUTENTICIDAD', margin + 27.5, pageH - 33);
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.6);
+                    doc.setTextColor(74, 77, 80);
+                    doc.text('Escanee el código QR para consultar la copia oficial', margin + 27.5, pageH - 28.5);
+                    doc.text('en modo solo lectura (sin manipulación).', margin + 27.5, pageH - 25);
+
+                    doc.setTextColor(128, 130, 133);
+                    doc.text(refLink ? `Ref: ${refLink.slice(0, 42)}` : 'Respaldo electrónico • ANDREÜ Administración', margin + 27.5, pageH - 20.5);
                 }
             }
 
             const totalPages = doc.internal.getNumberOfPages();
             for (let p = 1; p <= totalPages; p++) {
                 doc.setPage(p);
-                drawOfficialCircularStampInPDF(doc, pageW - 30, pageH - 24, 14);
+
+                // Línea de firma y timbre oficial alineados a la derecha
+                const stampX = pageW - margin - 14.5;
+                drawOfficialCircularStampInPDF(doc, stampX, pageH - 28, 14);
+                doc.setDrawColor(128, 130, 133);
+                doc.setLineWidth(0.35);
+                doc.line(stampX - 50, pageH - 22, stampX - 18, pageH - 22);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.5);
+                doc.setTextColor(74, 77, 80);
+                doc.text('V°B° ADMINISTRACIÓN', stampX - 34, pageH - 18.5, { align: 'center' });
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7);
-                doc.setTextColor(120, 125, 130);
-                doc.text(`ANDREÜ Asesoría y Administración Limitada • RUT 77.729.716-3 • Página ${p} de ${totalPages}`, pageW / 2, pageH - 8, { align: 'center' });
+                doc.setFontSize(5.8);
+                doc.setTextColor(128, 130, 133);
+                doc.text('ANDREÜ Asesoría y Adm.', stampX - 34, pageH - 15.6, { align: 'center' });
+
+                // Pie de página corporativo refinado
+                doc.setFillColor(218, 215, 212);
+                doc.rect(0, pageH - 10.6, pageW, 0.8, 'F');
+                doc.setFillColor(86, 155, 168);
+                doc.rect(0, pageH - 9.8, pageW, 9.8, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.8);
+                doc.setTextColor(255, 255, 255);
+                doc.text('ANDREÜ Asesoría y Administración Limitada  •  RUT 77.729.716-3', margin, pageH - 3.9);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`Página ${p} de ${totalPages}`, pageW - margin, pageH - 3.9, { align: 'right' });
             }
 
             doc.save(fileName);
@@ -4190,7 +4297,21 @@ Extrae exactamente:
                 window.addEventListener('touchmove', (e) => {
                     if (isPanelDragging && e.touches[0]) onPanelMove(e.touches[0].clientX, e.touches[0].clientY);
                 }, { passive: true });
-                window.addEventListener('touchend', onPanelUp);
+                panelHeader.addEventListener('touchend', onPanelUp);
+            }
+        }
+
+        function toggleLawNoticeFineFields() {
+            const sanctionType = document.getElementById('ln-sanction-type')?.value || 'Aviso de Cortesía';
+            const wrap = document.getElementById('ln-fine-amount-wrap');
+            const input = document.getElementById('ln-fine-amount');
+            const isFine = sanctionType !== 'Aviso de Cortesía';
+            if (wrap) {
+                wrap.classList.toggle('hidden', !isFine);
+            }
+            if (input) {
+                input.required = isFine;
+                if (!isFine) input.value = '';
             }
         }
 
@@ -4462,12 +4583,14 @@ Extrae exactamente:
                 const jsonStr = decodeURIComponent(escape(atob(encoded)));
                 const data = JSON.parse(jsonStr);
                 document.body.innerHTML = `
-                    <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+                    <div class="min-h-screen bg-gradient-to-br from-slate-100 via-sky-50 to-slate-200 flex items-center justify-center p-4">
                         <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-                            <div class="p-6 bg-[#0f2942] text-white text-center space-y-1">
-                                <p class="text-xs font-extrabold uppercase tracking-widest text-sky-200">Verificación Digital Oficial</p>
-                                <h1 class="text-lg font-black">ANDREÜ Asesoría y Administración</h1>
-                                <p class="text-[11px] text-slate-300">RUT 77.729.716-3</p>
+                            <div class="h-1.5 bg-gradient-to-r from-[#0f2942] via-[#569ba8] to-[#0f2942]"></div>
+                            <div class="p-6 bg-slate-50 border-b border-slate-200 text-center space-y-2">
+                                <div class="w-56 h-16 mx-auto">${getDefaultAndreuSvgMarkup()}</div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold uppercase tracking-wide">
+                                    ✓ Documento Público Verificado • Solo Lectura
+                                </span>
                             </div>
                             <div class="p-6 space-y-4 text-xs">
                                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -4475,7 +4598,7 @@ Extrae exactamente:
                                         <p class="text-[10px] font-bold text-slate-400 uppercase">Folio</p>
                                         <p class="text-sm font-black text-[#0f2942]">${escapeHtml(data.folio || '-')}</p>
                                     </div>
-                                    <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold">
+                                    <span class="px-3 py-1 rounded-full bg-sky-50 text-[#0f2942] border border-sky-200 font-extrabold">
                                         ${escapeHtml(data.status || 'Verificado')}
                                     </span>
                                 </div>
@@ -4503,7 +4626,10 @@ Extrae exactamente:
                                     <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Evidencia Adjunta</p>
                                     <img src="${escapeHtml(data.image)}" alt="Evidencia" class="w-full max-h-64 object-contain rounded-2xl border border-slate-200">
                                 </div>` : ''}
-                                <div class="pt-3 border-t border-slate-100 flex justify-center">
+                                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 font-semibold text-center">
+                                    Esta vista pública es estrictamente informativa (solo lectura) y no permite modificaciones.
+                                </div>
+                                <div class="pt-2 border-t border-slate-100 flex justify-center">
                                     <a href="${window.location.href.split('#')[0]}" class="px-4 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white font-extrabold">
                                         Ir al Portal Privado
                                     </a>
