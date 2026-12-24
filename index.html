@@ -1929,6 +1929,11 @@
                 return;
             }
             if (errBox) errBox.classList.add('hidden');
+            // Garantizar privilegios completos para el Superadmin principal
+            if (String(user.username || '').toLowerCase() === 'admin' || user.id === 'USR-ADMIN') {
+                user.isSuperAdmin = true;
+                user.globalAccess = true;
+            }
             state.currentUser = user;
             document.getElementById('login-view')?.classList.add('hidden');
             document.getElementById('app-view')?.classList.remove('hidden');
@@ -1941,6 +1946,7 @@
             refreshCatalogDatalists();
             renderBrandLogos();
             renderAllModules();
+            updateDeleteRequestsBadge();
             initChloeAdvisor();
             showToast(`Bienvenido/a, ${user.name}`);
         }
@@ -2270,14 +2276,6 @@
             renderMatrixModule();
             renderDashboardModule();
             showToast(`Estado actualizado a ${newStatus}`);
-        }
-
-        function deleteTaskItem(id) {
-            state.tasks = state.tasks.filter(x => x.id !== id);
-            syncCollectionToCloud();
-            renderMatrixModule();
-            renderDashboardModule();
-            showToast('Requerimiento eliminado.');
         }
 
         function renderMatrixModule() {
@@ -3706,7 +3704,17 @@ Extrae exactamente:
             const min = Number(document.getElementById('supply-min').value) || 0;
             const reqQty = Number(document.getElementById('supply-request-qty')?.value) || 0;
             const cost = Number(document.getElementById('supply-cost').value) || 0;
-            state.supplies.unshift({ id: 'SUP-' + Date.now(), building, item, qty, min, reqQty, cost });
+            state.supplies.unshift({
+                id: 'SUP-' + Date.now(),
+                building,
+                item,
+                qty,
+                min,
+                reqQty,
+                cost,
+                updatedAt: getChecklistNowTimestamp(),
+                updatedBy: state.currentUser?.name || state.currentUser?.username || 'Usuario'
+            });
             event.target.reset();
             syncCollectionToCloud();
             renderSuppliesModule();
@@ -3717,8 +3725,17 @@ Extrae exactamente:
             const s = (state.supplies || []).find(x => x.id === id);
             if (!s) return;
             s.qty = Math.max(0, (Number(s.qty) || 0) + delta);
+            s.updatedAt = getChecklistNowTimestamp();
+            s.updatedBy = state.currentUser?.name || state.currentUser?.username || 'Usuario';
             syncCollectionToCloud();
             renderSuppliesModule();
+        }
+
+        function deleteSupplyItem(id) {
+            const s = (state.supplies || []).find(x => x.id === id);
+            requestOrDeleteRecord('supplies', id, `Insumo: ${s?.item || id}`, () => {
+                renderSuppliesModule();
+            });
         }
 
         function renderSuppliesModule() {
@@ -3751,6 +3768,7 @@ Extrae exactamente:
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${low ? 'Stock Crítico' : 'Óptimo'}</span>
                                 <button type="button" onclick="adjustSupplyStock('${s.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700">−</button>
                                 <button type="button" onclick="adjustSupplyStock('${s.id}', 1)" class="w-6 h-6 rounded-lg bg-sky-100 hover:bg-sky-200 font-black text-[#0f2942]">+</button>
+                                <button type="button" onclick="deleteSupplyItem('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold" title="Eliminar o solicitar eliminación">✕</button>
                             </td>
                         </tr>
                     `;
@@ -3778,7 +3796,7 @@ Extrae exactamente:
             const bldFilter = document.getElementById('supply-filter-building')?.value || 'ALL';
             let items = filterByAccessibleBuildings(state.supplies, 'building');
             if (bldFilter !== 'ALL') items = items.filter(s => s.building === bldFilter);
-            const requestItems = items.filter(s => Number(s.qty) < Number(s.min) || Number(s.reqQty) > 0);
+            const requestItems = items.filter(s => Number(s.qty) <= Number(s.min) || Number(s.reqQty) > 0);
             await createEditorialPDF({
                 title: 'DETALLE DE INSUMOS A SOLICITAR (BODEGA)',
                 subtitle: `Total ítems a solicitar: ${requestItems.length}`,
@@ -4255,10 +4273,24 @@ Extrae exactamente:
         function initChloeAdvisor() {
             const widget = document.getElementById('chloe-pet-widget');
             if (widget) widget.classList.remove('hidden');
-            enableChloeDragging();
             const msgBox = document.getElementById('chloe-messages');
-            if (msgBox && msgBox.children.length === 0) {
-                appendChloeMessage('bot', '¡Hola! Soy <strong>Chloe</strong>, tu asesora virtual especializada en la <strong>Ley N° 21.442</strong>, su Reglamento (D.S. N° 7 MINVU) y buscadora de tus comunidades asignadas. ¡Arrástrame por la pantalla o pregúntame lo que necesites!');
+            if (msgBox && !msgBox.children.length) {
+                appendChloeMessage('bot', '¡Guau! Soy <strong>Chloe</strong>, tu asesora virtual de <strong>Ley N° 21.442</strong>. Arrástrame donde prefieras o haz clic en los atajos para consultar.');
+            }
+            if (typeof enableChloeDragging === 'function') {
+                enableChloeDragging();
+            }
+        }
+
+        function syncCollectionToCloud() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(getCurrentStateSnapshot()));
+            } catch (e) {}
+            if (window.__cloudBridge && typeof window.__cloudBridge.save === 'function') {
+                window.__cloudBridge.save(getCurrentStateSnapshot());
+            }
+            if (typeof updateDeleteRequestsBadge === 'function') {
+                updateDeleteRequestsBadge();
             }
         }
 
@@ -4588,6 +4620,90 @@ Extrae exactamente:
             const t = (state.templateDocs || []).find(x => x.id === id);
             requestOrDeleteRecord('templateDocs', id, `Formato Tipo: ${t?.id || id} - ${t?.title || ''}`, () => {
                 renderTemplatesModule();
+            });
+        }
+
+        async function saveLawNoticeForm(event) {
+            event.preventDefault();
+            const building = document.getElementById('ln-building').value;
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
+            const commRut = document.getElementById('ln-comm-rut').value.trim();
+            const commAddress = document.getElementById('ln-comm-address').value.trim();
+            const unit = document.getElementById('ln-unit').value.trim();
+            const resident = document.getElementById('ln-resident').value.trim();
+            const sanctionType = document.getElementById('ln-sanction-type').value;
+            const fineAmount = sanctionType === 'Aviso de Cortesía' ? 0 : (Number(document.getElementById('ln-fine-amount').value) || 0);
+            const cause = document.getElementById('ln-cause').value;
+            const date = document.getElementById('ln-date').value;
+            const detail = document.getElementById('ln-detail').value.trim();
+            const evidenceImage = await readImageFileAsDataUrl('ln-image');
+
+            if (!Array.isArray(state.lawNotices)) state.lawNotices = [];
+            const item = {
+                id: 'LEY-' + String(state.lawNotices.length + 1).padStart(4, '0'),
+                building,
+                commRut,
+                commAddress,
+                unit,
+                resident,
+                sanctionType,
+                fineAmount,
+                cause,
+                date,
+                detail,
+                image: evidenceImage || '',
+                updatedAt: new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })
+            };
+            state.lawNotices.unshift(item);
+            event.target.reset();
+            toggleLawNoticeFineFields();
+            syncCollectionToCloud();
+            renderTemplatesModule();
+            showToast(`Notificación ${item.id} emitida.`);
+            exportSingleLawNoticePDF(item.id);
+        }
+
+        async function exportSingleLawNoticePDF(id) {
+            const n = (state.lawNotices || []).find(x => x.id === id);
+            if (!n) return;
+            const sanctionLabel = n.sanctionType === 'Aviso de Cortesía'
+                ? 'Aviso de Cortesía (Preventivo)'
+                : `${n.sanctionType}: ${n.fineAmount}`;
+            await createEditorialPDF({
+                title: `NOTIFICACIÓN LEY N° 21.442 • ${n.sanctionType.toUpperCase()}`,
+                subtitle: `Folio ${n.id} • Fecha: ${n.date}`,
+                community: `${n.building}${n.commRut ? ' • RUT ' + n.commRut : ''}`,
+                tables: [
+                    {
+                        head: ['Antecedentes de la Comunidad y Unidad', 'Detalle'],
+                        body: [
+                            ['Comunidad / Edificio', n.building],
+                            ['RUT Comunidad', n.commRut || 'No informado'],
+                            ['Dirección', n.commAddress || 'No informada'],
+                            ['Unidad / Departamento', n.unit],
+                            ['Residente', n.resident || 'Residente / Copropietario']
+                        ]
+                    },
+                    {
+                        head: ['Detalle de la Notificación', 'Información'],
+                        body: [
+                            ['Tipo / Sanción', sanctionLabel],
+                            ['Causal de Infracción', n.cause],
+                            ['Descripción de los Hechos', n.detail],
+                            ['Fecha de Emisión', n.date]
+                        ]
+                    }
+                ],
+                qrUrl: buildPublicVerificationUrl({
+                    folio: n.id,
+                    community: n.building,
+                    title: `Notificación Ley 21.442 - ${n.unit}`,
+                    status: sanctionLabel,
+                    detail: `${n.cause} • ${n.detail}`,
+                    image: n.image || ''
+                }),
+                evidenceImage: n.image || '',
+                fileName: `Notificacion_${n.id}_${n.unit.replace(/\s+/g, '_')}.pdf`
             });
         }
 
