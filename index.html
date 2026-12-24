@@ -529,6 +529,209 @@
                 </div>
             </section>
 
+            <!-- ================= MÓDULO 3: TURNOS EXTRAS Y REEMPLAZOS ================= -->
+            <section id="view-shifts" class="module-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">3. Turnos Extras y Reemplazos</h2>
+                            <p class="text-xs text-slate-500">Emite comprobantes PDF de turnos extras y reemplazos con edición, fecha de modificación y planilla Excel.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadModuleExcelTemplate('shifts')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📋 Plantilla Excel</button>
+                            <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                                📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('shifts', event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="exportShiftsExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📊 Exportar Excel</button>
+                            <button type="button" onclick="exportShiftsGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global</button>
+                        </div>
+                    </div>
+                    <form id="shift-form" onsubmit="saveShiftForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <input type="hidden" id="edit-shift-id">
+                        <select id="shift-building" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        <select id="shift-type" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                            <option value="Turno Extra">Turno Extra</option>
+                            <option value="Reemplazo">Reemplazo</option>
+                            <option value="Cobertura Licencia">Cobertura Licencia</option>
+                            <option value="Cobertura Vacaciones">Cobertura Vacaciones</option>
+                        </select>
+                        <input type="text" id="shift-month" required placeholder="Período (Ej: Diciembre 2026)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="text" id="shift-worker" list="dl-workers" oninput="autofillWorkerDetails(this.value, 'shift-rut', null, 'shift-rate')" required placeholder="Trabajador *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="text" id="shift-rut" placeholder="RUT Trabajador" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="date" id="shift-start" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="date" id="shift-end" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="number" id="shift-days" min="1" value="1" required placeholder="Días / Turnos" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="number" id="shift-rate" min="0" value="0" required placeholder="Valor Turno ($ CLP)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="url" id="shift-link" placeholder="Enlace respaldo (opcional)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="file" id="shift-image" accept="image/*" class="px-2 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                        <input type="text" id="shift-reason" placeholder="Motivo / Observación" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <div class="md:col-span-4 flex justify-end gap-2">
+                            <button type="button" id="btn-cancel-edit-shift" onclick="cancelEditShift()" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold">Cancelar</button>
+                            <button type="submit" id="btn-save-shift" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold shadow">+ Emitir Turno Extra</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                <th class="p-3">Folio / Comunidad</th>
+                                <th class="p-3">Trabajador</th>
+                                <th class="p-3">Modalidad / Período</th>
+                                <th class="p-3">Días / Motivo / Mod.</th>
+                                <th class="p-3">Total</th>
+                                <th class="p-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shifts-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= MÓDULO 4: INFORME MAYORDOMO ================= -->
+            <section id="view-steward" class="module-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">4. Informe Operativo de Mayordomo</h2>
+                            <p class="text-xs text-slate-500">Registra, edita y exporta novedades diarias en PDF o Excel con historial de última modificación.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadModuleExcelTemplate('steward')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📋 Plantilla Excel</button>
+                            <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                                📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('steward', event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="exportStewardExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📊 Exportar Excel</button>
+                            <button type="button" onclick="exportStewardGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global</button>
+                        </div>
+                    </div>
+                    <form id="steward-form" onsubmit="saveStewardForm(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <input type="hidden" id="edit-steward-id">
+                        <select id="steward-building" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        <select id="steward-category" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                            <option value="Novedad Operativa">Novedad Operativa</option>
+                            <option value="Falla / Emergencia">Falla / Emergencia</option>
+                            <option value="Infracción Reglamento">Infracción Reglamento</option>
+                            <option value="Visita Proveedor">Visita Proveedor</option>
+                            <option value="Aseo / Áreas Comunes">Aseo / Áreas Comunes</option>
+                        </select>
+                        <input type="text" id="steward-dept" placeholder="Depto / Sector (Ej: Depto 402)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="date" id="steward-date" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="number" id="steward-amount" min="0" value="0" placeholder="Monto asociado ($ CLP opcional)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="url" id="steward-link" placeholder="Enlace respaldo (opcional)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="file" id="steward-image" accept="image/*" class="px-2 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                        <input type="text" id="steward-detail" required placeholder="Descripción de la novedad *" class="md:col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <div class="md:col-span-4 flex justify-end gap-2">
+                            <button type="button" id="btn-cancel-edit-steward" onclick="cancelEditSteward()" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold">Cancelar</button>
+                            <button type="submit" id="btn-save-steward" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold shadow">+ Registrar Novedad</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                <th class="p-3">Comunidad / Fecha</th>
+                                <th class="p-3">Categoría</th>
+                                <th class="p-3">Depto / Sector</th>
+                                <th class="p-3">Detalle / Mod.</th>
+                                <th class="p-3">Monto</th>
+                                <th class="p-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="steward-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= MÓDULO 5: AGUA CALIENTE (IA VISIÓN + OCR) ================= -->
+            <section id="view-meters" class="module-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#0f2942]">5. Lectura de Remarcadores de Agua Caliente (IA + OCR)</h2>
+                            <p class="text-xs text-slate-500">Sube la foto del remarcador, edita lecturas con registro de modificación y gestiona planillas Excel y PDF.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadModuleExcelTemplate('meters')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📋 Plantilla Excel</button>
+                            <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                                📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('meters', event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="exportMetersExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📊 Exportar Excel</button>
+                            <button type="button" onclick="exportMetersGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global</button>
+                        </div>
+                    </div>
+                    <form id="meter-form" onsubmit="saveMeterReadingForm(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+                        <input type="hidden" id="edit-meter-id">
+                        <select id="meter-building" onchange="autofillPreviousMeterReading()" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        <input type="text" id="meter-dept" oninput="autofillPreviousMeterReading()" required placeholder="Depto (Ej: 805) *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="text" id="meter-month" required placeholder="Período (Ej: Dic 2026) *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="number" step="0.001" id="meter-prev" required placeholder="Lect. Anterior (m³)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input type="number" step="0.001" id="meter-curr" required placeholder="Lect. Actual (m³) *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-[#0f2942]">
+                        <div class="md:col-span-3 flex flex-wrap items-center gap-3">
+                            <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                                📷 Subir Foto Remarcador (Auto-OCR)
+                                <input type="file" accept="image/*" capture="environment" onchange="previewAndScanMeterPhoto(event)" class="hidden">
+                            </label>
+                            <span id="meter-ocr-status" class="text-[11px] font-bold text-[#569ba8]"></span>
+                            <img id="meter-photo-preview" alt="Vista previa remarcador" class="hidden h-14 rounded-xl border border-slate-200 object-cover">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end items-center gap-2">
+                            <button type="button" id="btn-cancel-edit-meter" onclick="cancelEditMeter()" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold">Cancelar</button>
+                            <button type="submit" id="btn-save-meter" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold shadow">+ Guardar Lectura</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                <th class="p-3">Depto / Comunidad</th>
+                                <th class="p-3">Período / Mod.</th>
+                                <th class="p-3">Lect. Anterior</th>
+                                <th class="p-3">Lect. Actual</th>
+                                <th class="p-3">Consumo</th>
+                                <th class="p-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meters-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= MÓDULO 6: AUDITORÍA DE CONSUMOS ================= -->
+            <section id="view-audit" class="module-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-black text-[#0f2942]">6. Auditoría de Consumos de Agua Caliente</h2>
+                        <p class="text-xs text-slate-500">Compara automáticamente cada lectura con el promedio histórico, permite editar o importar/exportar en Excel y emitir cartas PDF.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="downloadModuleExcelTemplate('meters')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📋 Plantilla Excel</button>
+                        <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                            📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('meters', event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="exportAuditExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📊 Exportar Excel</button>
+                        <button type="button" onclick="exportAuditGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global</button>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                                <th class="p-3">Comunidad / Depto</th>
+                                <th class="p-3">Período / Mod.</th>
+                                <th class="p-3">Consumo</th>
+                                <th class="p-3">Promedio Histórico</th>
+                                <th class="p-3">Variación %</th>
+                                <th class="p-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <!-- ================= MÓDULO 7: FERIADOS CHILE ================= -->
             <section id="view-holidays" class="module-panel hidden space-y-6">
                 <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
@@ -542,15 +745,31 @@
                     <input type="text" id="holiday-name" required placeholder="Nombre Feriado (Ej: Fiestas Patrias)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="holiday-worker" list="dl-workers" oninput="autofillWorkerDetails(this.value, 'holiday-rut', null, null)" required placeholder="Trabajador de turno..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="holiday-rut" placeholder="RUT Trabajador" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <select id="holiday-compensation" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        <option value="Pago Recargo Legal 50%">Pago Recargo Legal 50%</option>
-                        <option value="Día Compensatorio Pactado">Día Compensatorio Pactado</option>
-                    </select>
-                    <div class="md:col-span-2 flex justify-end">
+                    <div class="md:col-span-3 flex justify-end">
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+ Registrar Feriado</button>
                     </div>
                 </form>
             </div>
+
+            <!-- Calendario Anual Automático de Feriados y Coberturas -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-black text-[#0f2942]">📅 Calendario Anual de Cobertura en Feriados</h3>
+                        <p class="text-[11px] text-slate-500">Visualiza qué trabajador cubre cada fecha festiva por comunidad o en vista global de administración.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="holiday-cal-building" data-include-all="true" onchange="renderHolidaysCalendar()" class="building-selector px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        <select id="holiday-cal-year" onchange="renderHolidaysCalendar()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold text-[#0f2942]">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="holidays-annual-calendar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+            </div>
+
             <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -558,7 +777,6 @@
                             <th class="p-3">Comunidad / Fecha</th>
                             <th class="p-3">Feriado</th>
                             <th class="p-3">Trabajador</th>
-                            <th class="p-3">Compensación</th>
                             <th class="p-3">Acciones</th>
                         </tr>
                     </thead>
@@ -571,38 +789,104 @@
         <section id="view-supplies" class="module-panel hidden space-y-6">
             <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-lg font-black text-[#0f2942]">8. Control de Insumos y Bodega de Comunidad</h2>
-                    <div class="flex gap-2">
-                        <button onclick="downloadModuleExcelTemplate('supplies')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-extrabold">📋 Plantilla Excel</button>
-                        <label class="px-3 py-2 rounded-xl bg-sky-50 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
+                    <div>
+                        <h2 class="text-lg font-black text-[#0f2942]">8. Inventario de Bodega y Solicitud de Insumos</h2>
+                        <p class="text-xs text-slate-500">Visualiza automáticamente el stock guardado en la bodega del edificio designado y el detalle de insumos a solicitar.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="downloadModuleExcelTemplate('supplies')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">📋 Plantilla Excel</button>
+                        <label class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
                             📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('supplies', event)" class="hidden">
                         </label>
-                        <button onclick="exportSuppliesGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] text-white text-xs font-extrabold">📄 PDF Insumos</button>
+                        <button type="button" onclick="exportSuppliesRequestPDF()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">🛒 PDF Solicitud</button>
+                        <button type="button" onclick="exportSuppliesGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Inventario</button>
                     </div>
                 </div>
-                <form onsubmit="saveSupplyForm(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
-                    <select id="supply-building" required class="building-selector px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
-                    <input type="text" id="supply-item" required placeholder="Artículo / Insumo..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="number" id="supply-qty" min="0" value="1" required placeholder="Stock Actual" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="number" id="supply-min" min="0" value="2" required placeholder="Stock Mínimo" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="number" id="supply-cost" min="0" value="0" placeholder="Costo Unit. ($)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <div class="md:col-span-5 flex justify-end">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+ Registrar Insumo</button>
+                <form onsubmit="saveSupplyForm(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Comunidad *</label>
+                        <select id="supply-building" onchange="renderSuppliesModule()" required class="building-selector w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Artículo / Insumo *</label>
+                        <input type="text" id="supply-item" required placeholder="Ej: Cloro gel 5L" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[#0f2942] uppercase mb-1">Stock Bodega (Inventario) *</label>
+                        <input type="number" id="supply-qty" min="0" value="1" required placeholder="Stock Bodega" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Stock Mínimo *</label>
+                        <input type="number" id="supply-min" min="0" value="2" required placeholder="Stock Mínimo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-amber-700 uppercase mb-1">Cant. a Solicitar (Opcional)</label>
+                        <input type="number" id="supply-request-qty" min="0" value="0" placeholder="Cant. a Solicitar" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Costo Unit. ($ CLP)</label>
+                        <input type="number" id="supply-cost" min="0" value="0" placeholder="Costo Unit. ($)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    </div>
+                    <div class="md:col-span-6 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">Filtrar Bodega:</span>
+                            <select id="supply-filter-building" data-include-all="true" onchange="renderSuppliesModule()" class="building-selector px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold">+ Registrar en Bodega</button>
                     </div>
                 </form>
             </div>
-            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+
+            <!-- Resumen Automático de Bodega y Solicitudes -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Ítems en Bodega</p>
+                    <p id="supply-kpi-total" class="text-2xl font-black text-[#0f2942] mt-1">0</p>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-3xl border border-amber-200 shadow-sm">
+                    <p class="text-[11px] font-bold text-amber-700 uppercase">Insumos a Solicitar (Stock Crítico)</p>
+                    <p id="supply-kpi-req" class="text-2xl font-black text-amber-800 mt-1">0</p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-3xl border border-emerald-200 shadow-sm">
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase">Valorización Total Bodega</p>
+                    <p id="supply-kpi-val" class="text-2xl font-black text-emerald-800 mt-1">$0</p>
+                </div>
+            </div>
+
+            <!-- Tabla 1: Inventario Actual en Bodega -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3 overflow-x-auto">
+                <h3 class="text-sm font-black text-[#0f2942] uppercase">📦 Inventario Actual en Bodega del Edificio</h3>
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
                             <th class="p-3">Comunidad</th>
                             <th class="p-3">Insumo</th>
-                            <th class="p-3">Stock / Mínimo</th>
+                            <th class="p-3">Stock Bodega / Mínimo</th>
                             <th class="p-3">Valor Total</th>
-                            <th class="p-3">Estado</th>
+                            <th class="p-3">Estado y Ajuste Rápido</th>
                         </tr>
                     </thead>
                     <tbody id="supplies-table-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Tabla 2: Detalle Automático de Insumos a Solicitar -->
+            <div class="bg-white p-6 rounded-3xl border border-amber-200 shadow-sm space-y-3 overflow-x-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-black text-amber-900 uppercase">🛒 Detalle de Insumos a Solicitar</h3>
+                    <span class="text-[11px] font-bold text-amber-700">Se genera automáticamente con insumos bajo stock mínimo o con cantidad a solicitar.</span>
+                </div>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-amber-50 border-b border-amber-200 text-[11px] font-extrabold text-amber-800 uppercase">
+                            <th class="p-3">Comunidad</th>
+                            <th class="p-3">Insumo</th>
+                            <th class="p-3">Stock Actual</th>
+                            <th class="p-3">Cant. a Solicitar</th>
+                            <th class="p-3">Costo Estimado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplies-request-table-body"></tbody>
                 </table>
             </div>
         </section>
@@ -707,6 +991,7 @@
                         <label class="px-3 py-2 rounded-xl bg-sky-50 text-[#0f2942] border border-sky-200 text-xs font-extrabold cursor-pointer">
                             📥 Importar Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="importModuleExcel('staffprofiles', event)" class="hidden">
                         </label>
+                        <button onclick="exportStaffProfilesGlobalPDF()" class="px-3 py-2 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Global</button>
                         <button onclick="exportStaffProfilesExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📊 Excel Personal</button>
                     </div>
                 </div>
@@ -716,17 +1001,114 @@
                     <input type="text" id="sp-name" required placeholder="Nombre Completo *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="sp-rut" required placeholder="RUT *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="sp-role" required placeholder="Cargo y Jornada *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="date" id="sp-hiredate" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="date" id="sp-hiredate" required title="Fecha de Ingreso" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="sp-nationality" value="CHILENA" placeholder="Nacionalidad" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="date" id="sp-birthdate" title="Fecha de Nacimiento" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <select id="sp-marital" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        <option value="SOLTERO/A">SOLTERO/A</option>
+                        <option value="CASADO/A">CASADO/A</option>
+                        <option value="DIVORCIADO/A">DIVORCIADO/A</option>
+                        <option value="VIUDO/A">VIUDO/A</option>
+                    </select>
+                    <input type="text" id="sp-address" placeholder="Dirección Particular y Comuna" class="md:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="text" id="sp-phone" placeholder="Teléfono / Emergencia" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="text" id="sp-os10" placeholder="Curso OS10 (Ej: No aplica / Vigente)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="sp-afp" placeholder="AFP" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                     <input type="text" id="sp-health" placeholder="Salud (FONASA / Isapre)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <select id="sp-retired" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        <option value="NO">Jubilado: NO</option>
+                        <option value="SÍ">Jubilado: SÍ</option>
+                    </select>
                     <input type="text" id="sp-salary" placeholder="Sueldo Líquido / Valor Turno" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="text" id="sp-bank" placeholder="Cuenta Bancaria Transferencia" class="md:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <input type="text" id="sp-phone" placeholder="Teléfono / Emergencia" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                    <div class="md:col-span-4 flex justify-end">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#569ba8] text-white text-xs font-extrabold">+ Guardar Ficha Personal</button>
+                    <input type="text" id="sp-colacion" placeholder="Colación (Ej: - o $)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="text" id="sp-movilizacion" placeholder="Movilización (Ej: - o $)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="email" id="sp-email" placeholder="Correo electrónico (opcional)" class="md:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="text" id="sp-bank" placeholder="Cuenta Bancaria Transferencia (Banco, Tipo, N°, RUT, Correo)" class="md:col-span-3 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                    <input type="file" id="sp-photo" accept="image/*" title="Fotografía para Organigrama" class="px-2 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+
+                    <!-- Tallas Ropa de Trabajo -->
+                    <div class="md:col-span-4 bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
+                        <p class="text-[11px] font-black text-[#0f2942] uppercase">👕 Ropa de Trabajo (Tallas)</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                            <input type="text" id="sp-size-shirt" placeholder="Polera (Ej: M)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                            <input type="text" id="sp-size-pants" placeholder="Pantalón (Ej: 38)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                            <input type="text" id="sp-size-shoes" placeholder="Zapatos (Ej: 36)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                            <input type="text" id="sp-size-jacket" placeholder="Casaca (Ej: M)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                            <input type="text" id="sp-size-boots" placeholder="Botas (Ej: 36)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                            <input type="text" id="sp-size-fleece" placeholder="Polar (Ej: M)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Carpeta Digital de Documentos Solicitados -->
+                    <div class="md:col-span-4 bg-sky-50/60 p-3 rounded-2xl border border-sky-200 space-y-2">
+                        <p class="text-[11px] font-black text-[#0f2942] uppercase">📂 Carpeta Digital de Documentos (Adjuntar PDF/Imagen)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-[11px]">
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Certificado Afiliación AFP</span>
+                                <input type="file" id="sp-doc-afp" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Certificado Afiliación Salud</span>
+                                <input type="file" id="sp-doc-health" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Comprobante Cesantía / Jubilado</span>
+                                <input type="file" id="sp-doc-cesantia" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Copia Cédula de Identidad</span>
+                                <input type="file" id="sp-doc-id" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Comprobante de Domicilio</span>
+                                <input type="file" id="sp-doc-address" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                            <label class="p-2 rounded-xl bg-white border border-slate-200 space-y-1 cursor-pointer">
+                                <span class="font-bold text-slate-700 block">Certificado de Antecedentes</span>
+                                <input type="file" id="sp-doc-background" accept=".pdf,image/*" class="w-full text-[10px]">
+                            </label>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="edit-sp-id">
+                    <div class="md:col-span-4 flex justify-end gap-2">
+                        <button type="button" id="btn-cancel-edit-sp" onclick="cancelEditStaffProfile()" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold">Cancelar</button>
+                        <button type="submit" id="btn-save-sp" class="px-5 py-2.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold">+ Guardar Ficha Personal</button>
                     </div>
                 </form>
+            </div>
+
+            <!-- Tabla de Fichas de Personal -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3 overflow-x-auto">
+                <h3 class="text-sm font-black text-[#0f2942] uppercase">📋 Nómina de Fichas de Personal</h3>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                            <th class="p-3">Foto / Trabajador</th>
+                            <th class="p-3">Cargo y Jornada</th>
+                            <th class="p-3">Previsión (AFP / Salud)</th>
+                            <th class="p-3">Contacto / Cuenta</th>
+                            <th class="p-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-profiles-table-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Organigrama Automático con Foto, Nombre y Cargo -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-black text-[#0f2942]">🗂️ Organigrama Automático de la Comunidad</h3>
+                        <p class="text-[11px] text-slate-500">Se genera automáticamente con la fotografía, nombre y cargo de cada ficha registrada.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="org-building" onchange="renderOrgChartPreview()" class="building-selector px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                        <button type="button" onclick="exportOrgChartPDF('p')" class="px-3 py-1.5 rounded-xl bg-[#0f2942] hover:bg-[#193d61] text-white text-xs font-extrabold">📄 PDF Vertical</button>
+                        <button type="button" onclick="exportOrgChartPDF('l')" class="px-3 py-1.5 rounded-xl bg-[#569ba8] hover:bg-[#468692] text-white text-xs font-extrabold">📄 PDF Horizontal</button>
+                    </div>
+                </div>
+                <div id="org-chart-preview" class="p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
             </div>
         </section>
 
@@ -2451,6 +2833,7 @@
 
         async function saveShiftForm(event) {
             event.preventDefault();
+            const editId = document.getElementById('edit-shift-id')?.value || '';
             const building = document.getElementById('shift-building').value;
             if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
             const type = document.getElementById('shift-type').value;
@@ -2463,30 +2846,63 @@
             const rate = Number(document.getElementById('shift-rate').value) || 0;
             const link = document.getElementById('shift-link').value.trim();
             const reason = document.getElementById('shift-reason').value.trim();
-            const image = await readImageFileAsDataUrl('shift-image');
+            const uploadedImage = await readImageFileAsDataUrl('shift-image');
+            const nowStamp = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
 
             autoLearnWorker(worker, rut, type, rate);
 
-            state.shifts.unshift({
-                id: 'TRN-' + String(state.shifts.length + 1).padStart(4, '0'),
-                building,
-                type,
-                month,
-                worker,
-                rut,
-                start,
-                end,
-                days,
-                rate,
-                total: days * rate,
-                link,
-                reason,
-                image
-            });
-            event.target.reset();
+            if (editId) {
+                const idx = state.shifts.findIndex(x => x.id === editId);
+                if (idx >= 0) {
+                    const prev = state.shifts[idx];
+                    state.shifts[idx] = {
+                        ...prev, building, type, month, worker, rut, start, end, days, rate,
+                        total: days * rate, link, reason, image: uploadedImage || prev.image || '', updatedAt: nowStamp
+                    };
+                    showToast(`Turno ${editId} modificado (${nowStamp}).`);
+                }
+                cancelEditShift();
+            } else {
+                state.shifts.unshift({
+                    id: 'TRN-' + String(state.shifts.length + 1).padStart(4, '0'),
+                    building, type, month, worker, rut, start, end, days, rate,
+                    total: days * rate, link, reason, image: uploadedImage, updatedAt: ''
+                });
+                event.target.reset();
+                showToast('Comprobante de turno emitido.');
+            }
             syncCollectionToCloud();
             renderShiftsModule();
-            showToast('Comprobante de turno emitido.');
+        }
+
+        function editShiftItem(id) {
+            const s = state.shifts.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('edit-shift-id').value = s.id;
+            document.getElementById('shift-building').value = s.building || '';
+            document.getElementById('shift-type').value = s.type || 'Turno Extra';
+            document.getElementById('shift-month').value = s.month || '';
+            document.getElementById('shift-worker').value = s.worker || '';
+            document.getElementById('shift-rut').value = s.rut || '';
+            document.getElementById('shift-start').value = s.start || '';
+            document.getElementById('shift-end').value = s.end || '';
+            document.getElementById('shift-days').value = s.days || 1;
+            document.getElementById('shift-rate').value = s.rate || 0;
+            document.getElementById('shift-link').value = s.link || '';
+            document.getElementById('shift-reason').value = s.reason || '';
+            const btn = document.getElementById('btn-save-shift');
+            if (btn) btn.textContent = `💾 Guardar Cambios (${s.id})`;
+            document.getElementById('btn-cancel-edit-shift')?.classList.remove('hidden');
+            document.getElementById('shift-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditShift() {
+            const el = document.getElementById('edit-shift-id');
+            if (el) el.value = '';
+            document.getElementById('shift-form')?.reset();
+            const btn = document.getElementById('btn-save-shift');
+            if (btn) btn.textContent = '+ Emitir Turno Extra';
+            document.getElementById('btn-cancel-edit-shift')?.classList.add('hidden');
         }
 
         function renderShiftsModule() {
@@ -2498,14 +2914,31 @@
                     <td class="p-3"><p class="font-black text-[#0f2942]">${escapeHtml(s.id)}</p><p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(s.building)}</p></td>
                     <td class="p-3"><p class="font-bold">${escapeHtml(s.worker)}</p><p class="text-[11px] text-slate-400">${escapeHtml(s.rut)}</p></td>
                     <td class="p-3 font-semibold">${escapeHtml(s.type)} (${escapeHtml(s.month)})</td>
-                    <td class="p-3">${s.days} día(s) • ${escapeHtml(s.reason || '-')}</td>
+                    <td class="p-3">
+                        <p>${s.days} día(s) • ${escapeHtml(s.reason || '-')}</p>
+                        ${s.updatedAt ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">Mod: ${escapeHtml(s.updatedAt)}</span>` : ''}
+                    </td>
                     <td class="p-3 font-black text-emerald-700">${formatCLP(s.total)}</td>
-                    <td class="p-3 flex gap-1">
-                        <button onclick="exportSingleShiftPDF('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
-                        <button onclick="copyPublicShareLink({folio:'${s.id}',community:'${escapeHtml(s.building)}',title:'${escapeHtml(s.type)} - ${escapeHtml(s.worker)}',status:'Emitido',detail:'Total: ${formatCLP(s.total)}'})" class="px-2.5 py-1 rounded-lg bg-sky-100 text-[#0f2942] text-[11px] font-bold">🔗 Link</button>
+                    <td class="p-3 flex flex-wrap gap-1">
+                        <button onclick="editShiftItem('${s.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                        <button onclick="exportSingleShiftPDF('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
+                        <button onclick="copyPublicShareLink({folio:'${s.id}',community:'${escapeHtml(s.building)}',title:'${escapeHtml(s.type)} - ${escapeHtml(s.worker)}',status:'Emitido',detail:'Total: ${formatCLP(s.total)}'})" class="px-2 py-1 rounded-lg bg-sky-100 text-[#0f2942] text-[10px] font-bold">🔗</button>
                     </td>
                 </tr>
             `).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin turnos registrados.</td></tr>';
+        }
+
+        function exportShiftsExcel() {
+            const items = filterByAccessibleBuildings(state.shifts, 'building');
+            const rows = items.map(s => ({
+                Folio: s.id, Comunidad: s.building, Modalidad: s.type, Periodo: s.month,
+                Trabajador: s.worker, RUT: s.rut, Inicio: s.start, Termino: s.end,
+                Dias: s.days, Valor_Turno: s.rate, Total: s.total, Motivo: s.reason || '',
+                Ultima_Modificacion: s.updatedAt || ''
+            }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Turnos_Extras');
+            XLSX.writeFile(wb, `Turnos_Extras_ANDREU_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         async function exportSingleShiftPDF(id) {
@@ -2524,7 +2957,8 @@
                         ['Fechas Cubiertas', `${s.start} al ${s.end} (${s.days} día/s)`],
                         ['Valor Diario / Turno', formatCLP(s.rate)],
                         ['Total Líquido a Pagar', formatCLP(s.total)],
-                        ['Motivo', s.reason || 'Cobertura operativa']
+                        ['Motivo', s.reason || 'Cobertura operativa'],
+                        ['Última Modificación', s.updatedAt || 'Sin modificaciones posteriores']
                     ]
                 }],
                 qrUrl: buildPublicVerificationUrl({ folio: s.id, community: s.building, title: `${s.type} - ${s.worker}`, status: 'Emitido', detail: `Total: ${formatCLP(s.total)}` }),
@@ -2541,15 +2975,17 @@
                 subtitle: `Registros: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Folio', 'Comunidad', 'Trabajador', 'RUT', 'Modalidad', 'Días', 'Total'],
-                    body: items.map(s => [s.id, s.building, s.worker, s.rut, s.type, s.days, formatCLP(s.total)])
+                    head: ['Folio', 'Comunidad', 'Trabajador', 'RUT', 'Modalidad', 'Días', 'Total', 'Últ. Mod.'],
+                    body: items.map(s => [s.id, s.building, s.worker, s.rut, s.type, s.days, formatCLP(s.total), s.updatedAt || '-'])
                 }],
+                orientation: 'l',
                 fileName: `Turnos_Extras_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
 
         async function saveStewardForm(event) {
             event.preventDefault();
+            const editId = document.getElementById('edit-steward-id')?.value || '';
             const building = document.getElementById('steward-building').value;
             if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
             const category = document.getElementById('steward-category').value;
@@ -2558,23 +2994,56 @@
             const amount = Number(document.getElementById('steward-amount').value) || 0;
             const link = document.getElementById('steward-link').value.trim();
             const detail = document.getElementById('steward-detail').value.trim();
-            const image = await readImageFileAsDataUrl('steward-image');
+            const uploadedImage = await readImageFileAsDataUrl('steward-image');
+            const nowStamp = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
 
-            state.stewardReports.unshift({
-                id: 'MAY-' + String(state.stewardReports.length + 1).padStart(4, '0'),
-                building,
-                category,
-                dept,
-                date,
-                amount,
-                link,
-                detail,
-                image
-            });
-            event.target.reset();
+            if (editId) {
+                const idx = state.stewardReports.findIndex(x => x.id === editId);
+                if (idx >= 0) {
+                    const prev = state.stewardReports[idx];
+                    state.stewardReports[idx] = {
+                        ...prev, building, category, dept, date, amount, link, detail,
+                        image: uploadedImage || prev.image || '', updatedAt: nowStamp
+                    };
+                    showToast(`Informe ${editId} modificado (${nowStamp}).`);
+                }
+                cancelEditSteward();
+            } else {
+                state.stewardReports.unshift({
+                    id: 'MAY-' + String(state.stewardReports.length + 1).padStart(4, '0'),
+                    building, category, dept, date, amount, link, detail, image: uploadedImage, updatedAt: ''
+                });
+                event.target.reset();
+                showToast('Novedad de mayordomo registrada.');
+            }
             syncCollectionToCloud();
             renderStewardModule();
-            showToast('Novedad de mayordomo registrada.');
+        }
+
+        function editStewardItem(id) {
+            const r = state.stewardReports.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('edit-steward-id').value = r.id;
+            document.getElementById('steward-building').value = r.building || '';
+            document.getElementById('steward-category').value = r.category || 'Novedad Operativa';
+            document.getElementById('steward-dept').value = r.dept || '';
+            document.getElementById('steward-date').value = r.date || '';
+            document.getElementById('steward-amount').value = r.amount || 0;
+            document.getElementById('steward-link').value = r.link || '';
+            document.getElementById('steward-detail').value = r.detail || '';
+            const btn = document.getElementById('btn-save-steward');
+            if (btn) btn.textContent = `💾 Guardar Cambios (${r.id})`;
+            document.getElementById('btn-cancel-edit-steward')?.classList.remove('hidden');
+            document.getElementById('steward-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditSteward() {
+            const el = document.getElementById('edit-steward-id');
+            if (el) el.value = '';
+            document.getElementById('steward-form')?.reset();
+            const btn = document.getElementById('btn-save-steward');
+            if (btn) btn.textContent = '+ Registrar Novedad';
+            document.getElementById('btn-cancel-edit-steward')?.classList.add('hidden');
         }
 
         function renderStewardModule() {
@@ -2586,13 +3055,29 @@
                     <td class="p-3"><p class="font-bold text-[#0f2942]">${escapeHtml(r.building)}</p><p class="text-[11px] text-slate-400">${escapeHtml(r.date)}</p></td>
                     <td class="p-3 font-semibold">${escapeHtml(r.category)}</td>
                     <td class="p-3 font-bold">${escapeHtml(r.dept || 'General')}</td>
-                    <td class="p-3">${escapeHtml(r.detail)}</td>
-                    <td class="p-3 font-extrabold text-rose-700">${r.amount ? formatCLP(r.amount) : '-'}</td>
                     <td class="p-3">
-                        <button onclick="exportSingleStewardPDF('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
+                        <p>${escapeHtml(r.detail)}</p>
+                        ${r.updatedAt ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">Mod: ${escapeHtml(r.updatedAt)}</span>` : ''}
+                    </td>
+                    <td class="p-3 font-extrabold text-rose-700">${r.amount ? formatCLP(r.amount) : '-'}</td>
+                    <td class="p-3 flex flex-wrap gap-1">
+                        <button onclick="editStewardItem('${r.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                        <button onclick="exportSingleStewardPDF('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
                     </td>
                 </tr>
             `).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin novedades registradas.</td></tr>';
+        }
+
+        function exportStewardExcel() {
+            const items = filterByAccessibleBuildings(state.stewardReports, 'building');
+            const rows = items.map(r => ({
+                Folio: r.id, Comunidad: r.building, Fecha: r.date, Categoria: r.category,
+                Depto_Sector: r.dept || '', Detalle: r.detail, Monto_CLP: Number(r.amount) || 0,
+                Ultima_Modificacion: r.updatedAt || ''
+            }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Informe_Mayordomo');
+            XLSX.writeFile(wb, `Informe_Mayordomo_ANDREU_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         async function exportSingleStewardPDF(id) {
@@ -2610,7 +3095,8 @@
                         ['Depto / Sector', r.dept || 'Áreas Comunes'],
                         ['Fecha', r.date],
                         ['Monto Asociado', r.amount ? formatCLP(r.amount) : 'No aplica'],
-                        ['Descripción', r.detail]
+                        ['Descripción', r.detail],
+                        ['Última Modificación', r.updatedAt || 'Sin modificaciones posteriores']
                     ]
                 }],
                 qrUrl: buildPublicVerificationUrl({ folio: r.id, community: r.building, title: r.category, status: r.date, detail: r.detail }),
@@ -2627,9 +3113,10 @@
                 subtitle: `Total novedades: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Fecha', 'Comunidad', 'Sección', 'Depto', 'Detalle', 'Monto'],
-                    body: items.map(r => [r.date, r.building, r.category, r.dept || '-', r.detail, r.amount ? formatCLP(r.amount) : '-'])
+                    head: ['Fecha', 'Comunidad', 'Sección', 'Depto', 'Detalle', 'Monto', 'Últ. Mod.'],
+                    body: items.map(r => [r.date, r.building, r.category, r.dept || '-', r.detail, r.amount ? formatCLP(r.amount) : '-', r.updatedAt || '-'])
                 }],
+                orientation: 'l',
                 fileName: `Informe_Mayordomo_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
@@ -2810,6 +3297,7 @@ Extrae exactamente:
 
         function saveMeterReadingForm(event) {
             event.preventDefault();
+            const editId = document.getElementById('edit-meter-id')?.value || '';
             const building = document.getElementById('meter-building').value;
             if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
             const dept = document.getElementById('meter-dept').value.trim();
@@ -2817,26 +3305,60 @@ Extrae exactamente:
             const prevReading = Number(document.getElementById('meter-prev').value) || 0;
             const currReading = Number(document.getElementById('meter-curr').value) || 0;
             const consumption = Math.max(0, +(currReading - prevReading).toFixed(3));
+            const nowStamp = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
 
-            state.meterReadings.unshift({
-                id: 'MTR-' + String(state.meterReadings.length + 1).padStart(4, '0'),
-                building,
-                dept,
-                month,
-                prevReading,
-                currReading,
-                consumption,
-                image: window.__latestMeterPhotoUrl || ''
-            });
+            if (editId) {
+                const idx = state.meterReadings.findIndex(x => x.id === editId);
+                if (idx >= 0) {
+                    const prev = state.meterReadings[idx];
+                    state.meterReadings[idx] = {
+                        ...prev, building, dept, month, prevReading, currReading, consumption,
+                        image: window.__latestMeterPhotoUrl || prev.image || '', updatedAt: nowStamp
+                    };
+                    showToast(`Lectura ${editId} modificada (${nowStamp}).`);
+                }
+                cancelEditMeter();
+            } else {
+                state.meterReadings.unshift({
+                    id: 'MTR-' + String(state.meterReadings.length + 1).padStart(4, '0'),
+                    building, dept, month, prevReading, currReading, consumption,
+                    image: window.__latestMeterPhotoUrl || '', updatedAt: ''
+                });
+                event.target.reset();
+                showToast(`Lectura Depto ${dept} registrada (${consumption.toFixed(3)} m³).`);
+            }
             window.__latestMeterPhotoUrl = '';
             document.getElementById('meter-photo-preview')?.classList.add('hidden');
             const statusEl = document.getElementById('meter-ocr-status');
             if (statusEl) statusEl.textContent = '';
-            event.target.reset();
             syncCollectionToCloud();
             renderMetersModule();
             renderAuditModule();
-            showToast(`Lectura Depto ${dept} registrada (${consumption.toFixed(3)} m³).`);
+        }
+
+        function editMeterItem(id) {
+            const m = state.meterReadings.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('edit-meter-id').value = m.id;
+            document.getElementById('meter-building').value = m.building || '';
+            document.getElementById('meter-dept').value = m.dept || '';
+            document.getElementById('meter-month').value = m.month || '';
+            document.getElementById('meter-prev').value = m.prevReading || 0;
+            document.getElementById('meter-curr').value = m.currReading || 0;
+            const btn = document.getElementById('btn-save-meter');
+            if (btn) btn.textContent = `💾 Guardar Cambios (${m.id})`;
+            document.getElementById('btn-cancel-edit-meter')?.classList.remove('hidden');
+            switchMainView('meters');
+            document.getElementById('meter-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditMeter() {
+            const el = document.getElementById('edit-meter-id');
+            if (el) el.value = '';
+            document.getElementById('meter-form')?.reset();
+            const btn = document.getElementById('btn-save-meter');
+            if (btn) btn.textContent = '+ Guardar Lectura';
+            document.getElementById('btn-cancel-edit-meter')?.classList.add('hidden');
         }
 
         function renderMetersModule() {
@@ -2846,15 +3368,31 @@ Extrae exactamente:
             tbody.innerHTML = items.length ? items.map(m => `
                 <tr class="border-b border-slate-100 text-xs">
                     <td class="p-3"><p class="font-bold text-[#0f2942]">Depto ${escapeHtml(m.dept)}</p><p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(m.building)}</p></td>
-                    <td class="p-3">${escapeHtml(m.month)}</td>
+                    <td class="p-3">
+                        <p>${escapeHtml(m.month)}</p>
+                        ${m.updatedAt ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">Mod: ${escapeHtml(m.updatedAt)}</span>` : ''}
+                    </td>
                     <td class="p-3">${Number(m.prevReading).toFixed(3)} m³</td>
                     <td class="p-3 font-extrabold text-[#0f2942]">${Number(m.currReading).toFixed(3)} m³</td>
                     <td class="p-3 font-black text-emerald-700">${Number(m.consumption).toFixed(3)} m³</td>
-                    <td class="p-3 flex gap-1">
-                        <button onclick="exportSingleMeterPDF('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button>
+                    <td class="p-3 flex flex-wrap gap-1">
+                        <button onclick="editMeterItem('${m.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                        <button onclick="exportSingleMeterPDF('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
                     </td>
                 </tr>
             `).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin lecturas de remarcadores registradas.</td></tr>';
+        }
+
+        function exportMetersExcel() {
+            const items = filterByAccessibleBuildings(state.meterReadings, 'building');
+            const rows = items.map(m => ({
+                Folio: m.id, Comunidad: m.building, Depto: m.dept, Periodo: m.month,
+                Lectura_Anterior: Number(m.prevReading), Lectura_Actual: Number(m.currReading),
+                Consumo_m3: Number(m.consumption), Ultima_Modificacion: m.updatedAt || ''
+            }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Agua_Caliente');
+            XLSX.writeFile(wb, `Agua_Caliente_ANDREU_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         async function exportSingleMeterPDF(id) {
@@ -2872,7 +3410,8 @@ Extrae exactamente:
                         ['Período', m.month],
                         ['Lectura Anterior', `${Number(m.prevReading).toFixed(3)} m³`],
                         ['Lectura Actual', `${Number(m.currReading).toFixed(3)} m³`],
-                        ['Consumo del Período', `${Number(m.consumption).toFixed(3)} m³`]
+                        ['Consumo del Período', `${Number(m.consumption).toFixed(3)} m³`],
+                        ['Última Modificación', m.updatedAt || 'Sin modificaciones posteriores']
                     ]
                 }],
                 qrUrl: buildPublicVerificationUrl({ folio: m.id, community: m.building, title: `Lectura Agua Depto ${m.dept}`, status: `${Number(m.currReading).toFixed(3)} m³`, detail: `Consumo: ${Number(m.consumption).toFixed(3)} m³` }),
@@ -2888,9 +3427,10 @@ Extrae exactamente:
                 subtitle: `Total lecturas: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Comunidad', 'Depto', 'Período', 'Lect. Anterior', 'Lect. Actual', 'Consumo (m³)'],
-                    body: items.map(m => [m.building, m.dept, m.month, Number(m.prevReading).toFixed(3), Number(m.currReading).toFixed(3), Number(m.consumption).toFixed(3)])
+                    head: ['Comunidad', 'Depto', 'Período', 'Lect. Anterior', 'Lect. Actual', 'Consumo (m³)', 'Últ. Mod.'],
+                    body: items.map(m => [m.building, m.dept, m.month, Number(m.prevReading).toFixed(3), Number(m.currReading).toFixed(3), Number(m.consumption).toFixed(3), m.updatedAt || '-'])
                 }],
+                orientation: 'l',
                 fileName: `Planilla_Agua_Caliente_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
@@ -2907,16 +3447,37 @@ Extrae exactamente:
                 return `
                     <tr class="border-b border-slate-100 text-xs">
                         <td class="p-3 font-bold text-[#0f2942]">${escapeHtml(m.building)} • Depto ${escapeHtml(m.dept)}</td>
-                        <td class="p-3">${escapeHtml(m.month)}</td>
+                        <td class="p-3">
+                            <p>${escapeHtml(m.month)}</p>
+                            ${m.updatedAt ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">Mod: ${escapeHtml(m.updatedAt)}</span>` : ''}
+                        </td>
                         <td class="p-3 font-extrabold">${Number(m.consumption).toFixed(3)} m³</td>
                         <td class="p-3">${avg.toFixed(3)} m³</td>
                         <td class="p-3 font-bold ${alert ? 'text-rose-600' : 'text-emerald-700'}">${pct >= 0 ? '+' : ''}${pct}%</td>
-                        <td class="p-3">
-                            <button onclick="exportAuditLetterPDF('${m.id}', ${avg.toFixed(3)})" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">Carta PDF</button>
+                        <td class="p-3 flex flex-wrap gap-1">
+                            <button onclick="editMeterItem('${m.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                            <button onclick="exportAuditLetterPDF('${m.id}', ${avg.toFixed(3)})" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">Carta PDF</button>
                         </td>
                     </tr>
                 `;
             }).join('') : '<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Sin datos de consumo para auditar.</td></tr>';
+        }
+
+        function exportAuditExcel() {
+            const items = filterByAccessibleBuildings(state.meterReadings, 'building');
+            const rows = items.map(m => {
+                const sameDept = items.filter(x => x.building === m.building && x.dept === m.dept);
+                const avg = sameDept.reduce((a, b) => a + Number(b.consumption), 0) / (sameDept.length || 1);
+                const pct = avg > 0 ? Math.round(((m.consumption - avg) / avg) * 100) : 0;
+                return {
+                    Folio: m.id, Comunidad: m.building, Depto: m.dept, Periodo: m.month,
+                    Consumo_m3: Number(m.consumption), Promedio_Historico: +avg.toFixed(3),
+                    Variacion_Pct: pct, Ultima_Modificacion: m.updatedAt || ''
+                };
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Auditoria_Consumos');
+            XLSX.writeFile(wb, `Auditoria_Consumos_ANDREU_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         async function exportAuditLetterPDF(id, avgVal) {
@@ -2933,6 +3494,7 @@ Extrae exactamente:
                         ['Lectura Anterior / Actual', `${Number(m.prevReading).toFixed(3)} m³ → ${Number(m.currReading).toFixed(3)} m³`],
                         ['Consumo Período', `${Number(m.consumption).toFixed(3)} m³`],
                         ['Promedio Histórico Unidad', `${Number(avgVal).toFixed(3)} m³`],
+                        ['Última Modificación', m.updatedAt || 'Sin modificaciones posteriores'],
                         ['Recomendación Técnica', 'Verificar estanqueidad de llaves de agua caliente, termos o fluxómetros internos.']
                     ]
                 }],
@@ -2948,11 +3510,84 @@ Extrae exactamente:
                 subtitle: 'Control de Variaciones de Agua Caliente',
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Comunidad', 'Depto', 'Período', 'Consumo (m³)'],
-                    body: items.map(m => [m.building, m.dept, m.month, Number(m.consumption).toFixed(3)])
+                    head: ['Comunidad', 'Depto', 'Período', 'Consumo (m³)', 'Últ. Mod.'],
+                    body: items.map(m => [m.building, m.dept, m.month, Number(m.consumption).toFixed(3), m.updatedAt || '-'])
                 }],
                 fileName: `Auditoria_Consumos_${new Date().toISOString().slice(0, 10)}.pdf`
             });
+        }
+
+        function downloadModuleExcelTemplate(moduleKey) {
+            const templates = {
+                matrix: [{ Comunidad: 'Edificio Plaza Lyon', Alcance: 'Tarea Diaria', Categoria: 'Mantenimiento', Titulo: 'Revisión bombas', Responsable: 'Mayordomo', Proveedor: '', Inicio: '2026-12-01', Termino: '2026-12-31', Inversion: 0, Estado: 'Pendiente', Detalle: '' }],
+                shifts: [{ Comunidad: 'Edificio Plaza Lyon', Modalidad: 'Turno Extra', Periodo: 'Diciembre 2026', Trabajador: 'Juan Pérez', RUT: '12.345.678-9', Inicio: '2026-12-24', Termino: '2026-12-24', Dias: 1, Valor_Turno: 45000, Motivo: 'Cobertura' }],
+                steward: [{ Comunidad: 'Edificio Plaza Lyon', Fecha: '2026-12-24', Categoria: 'Novedad Operativa', Depto_Sector: 'Depto 402', Detalle: 'Revisión iluminación pasillo', Monto_CLP: 0 }],
+                meters: [{ Comunidad: 'Edificio Plaza Lyon', Depto: '805', Periodo: 'Dic 2026', Lectura_Anterior: 10.500, Lectura_Actual: 12.250 }],
+                supplies: [{ Comunidad: 'Edificio Plaza Lyon', Insumo: 'Cloro gel 5L', Stock: 5, Minimo: 2, Costo_Unitario: 3500 }],
+                stafflog: [{ Comunidad: 'Edificio Plaza Lyon', Fecha: '2026-12-24', Trabajador: 'Juan Pérez', RUT: '12.345.678-9', Tipo: 'Observación / Capacitación', Detalle: '' }],
+                vacations: [{ Comunidad: 'Edificio Plaza Lyon', Trabajador: 'Juan Pérez', RUT: '12.345.678-9', Inicio: '2027-01-05', Termino: '2027-01-19', Dias_Habiles: 10, Reemplazante: '' }],
+                staffprofiles: [{ Comunidad: 'Edificio Plaza Lyon', Nombre: 'Juan Pérez', RUT: '12.345.678-9', Cargo: 'Conserje', Fecha_Ingreso: '2025-01-01', Nacionalidad: 'CHILENA', AFP: '', Salud: '', Sueldo: '', Banco: '', Telefono: '' }]
+            };
+            const rows = templates[moduleKey] || [];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Plantilla');
+            XLSX.writeFile(wb, `Plantilla_${moduleKey}_ANDREU.xlsx`);
+        }
+
+        function importModuleExcel(moduleKey, event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const wb = XLSX.read(e.target.result, { type: 'binary' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws);
+                    const nowStamp = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+                    rows.forEach(r => {
+                        const bld = r.Comunidad || getAccessibleBuildings()[0] || '';
+                        if (moduleKey === 'shifts') {
+                            const days = Number(r.Dias) || 1;
+                            const rate = Number(r.Valor_Turno) || 0;
+                            state.shifts.unshift({
+                                id: 'TRN-' + String(state.shifts.length + 1).padStart(4, '0'),
+                                building: bld, type: r.Modalidad || 'Turno Extra', month: r.Periodo || '',
+                                worker: r.Trabajador || '', rut: r.RUT || '', start: r.Inicio || '', end: r.Termino || '',
+                                days, rate, total: days * rate, reason: r.Motivo || '', updatedAt: nowStamp
+                            });
+                        } else if (moduleKey === 'steward') {
+                            state.stewardReports.unshift({
+                                id: 'MAY-' + String(state.stewardReports.length + 1).padStart(4, '0'),
+                                building: bld, date: r.Fecha || '', category: r.Categoria || 'Novedad Operativa',
+                                dept: r.Depto_Sector || '', detail: r.Detalle || '', amount: Number(r.Monto_CLP) || 0, updatedAt: nowStamp
+                            });
+                        } else if (moduleKey === 'meters') {
+                            const prev = Number(r.Lectura_Anterior) || 0;
+                            const curr = Number(r.Lectura_Actual) || 0;
+                            state.meterReadings.unshift({
+                                id: 'MTR-' + String(state.meterReadings.length + 1).padStart(4, '0'),
+                                building: bld, dept: String(r.Depto || ''), month: r.Periodo || '',
+                                prevReading: prev, currReading: curr, consumption: Math.max(0, +(curr - prev).toFixed(3)), updatedAt: nowStamp
+                            });
+                        } else if (moduleKey === 'matrix') {
+                            state.tasks.unshift({
+                                id: 'REQ-' + String(state.tasks.length + 1).padStart(4, '0'),
+                                building: bld, scope: r.Alcance || 'Requerimiento', type: r.Categoria || 'Mantenimiento',
+                                title: r.Titulo || '', responsible: r.Responsable || '', company: r.Proveedor || '',
+                                start: r.Inicio || '', end: r.Termino || '', cost: Number(r.Inversion) || 0,
+                                status: r.Estado || 'Pendiente', desc: r.Detalle || '', updatedAt: nowStamp
+                            });
+                        }
+                    });
+                    syncCollectionToCloud();
+                    renderAllModules();
+                    showToast(`${rows.length} registro(s) importado(s) desde Excel.`);
+                } catch (err) {
+                    showToast('Error al leer la planilla Excel.', 'error');
+                }
+            };
+            reader.readAsBinaryString(file);
+            event.target.value = '';
         }
 
         // =====================================================================
@@ -2966,13 +3601,53 @@ Extrae exactamente:
             const name = document.getElementById('holiday-name').value.trim();
             const worker = document.getElementById('holiday-worker').value.trim();
             const rut = document.getElementById('holiday-rut').value.trim();
-            const compensation = document.getElementById('holiday-compensation').value;
             autoLearnWorker(worker, rut);
-            state.holidays.unshift({ id: 'HOL-' + Date.now(), building, date, name, worker, rut, compensation });
+            state.holidays.unshift({ id: 'HOL-' + Date.now(), building, date, name, worker, rut });
             event.target.reset();
             syncCollectionToCloud();
             renderHolidaysModule();
             showToast('Feriado registrado.');
+        }
+
+        function renderHolidaysCalendar() {
+            const box = document.getElementById('holidays-annual-calendar');
+            if (!box) return;
+            const year = Number(document.getElementById('holiday-cal-year')?.value) || new Date().getFullYear();
+            const bldFilter = document.getElementById('holiday-cal-building')?.value || 'ALL';
+            let items = filterByAccessibleBuildings(state.holidays, 'building');
+            if (bldFilter !== 'ALL') items = items.filter(h => h.building === bldFilter);
+
+            const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            const dayNames = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+            box.innerHTML = months.map((mName, mIdx) => {
+                const firstDay = new Date(year, mIdx, 1).getDay();
+                const offset = (firstDay + 6) % 7;
+                const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
+                let cells = '';
+                for (let i = 0; i < offset; i++) cells += '<div></div>';
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const iso = `${year}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const matches = items.filter(h => h.date === iso);
+                    if (matches.length) {
+                        const tooltip = matches.map(h => `${h.building}: ${h.worker} (${h.name})`).join('\n');
+                        cells += `<div title="${escapeHtml(tooltip)}" class="h-7 rounded-lg bg-[#569ba8] text-white text-[10px] font-black flex items-center justify-center cursor-help shadow-sm">${d}</div>`;
+                    } else {
+                        cells += `<div class="h-7 rounded-lg text-[10px] font-semibold text-slate-600 flex items-center justify-center">${d}</div>`;
+                    }
+                }
+                const monthEvents = items.filter(h => String(h.date || '').startsWith(`${year}-${String(mIdx + 1).padStart(2, '0')}`));
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <p class="text-xs font-black text-[#0f2942] text-center uppercase">${mName} ${year}</p>
+                        <div class="grid grid-cols-7 gap-0.5 text-center text-[9px] font-extrabold text-slate-400">
+                            ${dayNames.map(n => `<div>${n}</div>`).join('')}
+                        </div>
+                        <div class="grid grid-cols-7 gap-0.5">${cells}</div>
+                        ${monthEvents.length ? `<div class="pt-1 border-t border-slate-200 space-y-0.5">${monthEvents.map(ev => `<p class="text-[10px] font-bold text-[#0f2942] truncate" title="${escapeHtml(ev.building + ' - ' + ev.name)}">• ${ev.date.slice(8)}: ${escapeHtml(ev.worker)} <span class="text-[#569ba8]">(${escapeHtml(ev.building)})</span></p>`).join('')}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderHolidaysModule() {
@@ -2984,10 +3659,10 @@ Extrae exactamente:
                     <td class="p-3"><p class="font-bold text-[#0f2942]">${escapeHtml(h.building)}</p><p class="text-[11px] text-slate-400">${escapeHtml(h.date)}</p></td>
                     <td class="p-3 font-semibold">${escapeHtml(h.name)}</td>
                     <td class="p-3">${escapeHtml(h.worker)} (${escapeHtml(h.rut || '-')})</td>
-                    <td class="p-3 font-bold text-[#569ba8]">${escapeHtml(h.compensation)}</td>
                     <td class="p-3"><button onclick="exportHolidaysGlobalPDF()" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button></td>
                 </tr>
-            `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin feriados registrados.</td></tr>';
+            `).join('') : '<tr><td colspan="4" class="p-6 text-center text-xs text-slate-400">Sin feriados registrados.</td></tr>';
+            renderHolidaysCalendar();
         }
 
         async function exportHolidaysGlobalPDF() {
@@ -2997,8 +3672,8 @@ Extrae exactamente:
                 subtitle: 'Control de Turnos en Días Festivos e Irrenunciables',
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Fecha', 'Comunidad', 'Feriado', 'Trabajador', 'Compensación'],
-                    body: items.map(h => [h.date, h.building, h.name, h.worker, h.compensation])
+                    head: ['Fecha', 'Comunidad', 'Feriado', 'Trabajador', 'RUT'],
+                    body: items.map(h => [h.date, h.building, h.name, h.worker, h.rut || '-'])
                 }],
                 fileName: `Feriados_Chile_${new Date().toISOString().slice(0, 10)}.pdf`
             });
@@ -3011,42 +3686,116 @@ Extrae exactamente:
             const item = document.getElementById('supply-item').value.trim();
             const qty = Number(document.getElementById('supply-qty').value) || 0;
             const min = Number(document.getElementById('supply-min').value) || 0;
+            const reqQty = Number(document.getElementById('supply-request-qty')?.value) || 0;
             const cost = Number(document.getElementById('supply-cost').value) || 0;
-            state.supplies.unshift({ id: 'SUP-' + Date.now(), building, item, qty, min, cost });
+            state.supplies.unshift({ id: 'SUP-' + Date.now(), building, item, qty, min, reqQty, cost });
             event.target.reset();
             syncCollectionToCloud();
             renderSuppliesModule();
-            showToast('Insumo actualizado.');
+            showToast('Insumo actualizado en bodega.');
+        }
+
+        function adjustSupplyStock(id, delta) {
+            const s = (state.supplies || []).find(x => x.id === id);
+            if (!s) return;
+            s.qty = Math.max(0, (Number(s.qty) || 0) + delta);
+            syncCollectionToCloud();
+            renderSuppliesModule();
         }
 
         function renderSuppliesModule() {
             const tbody = document.getElementById('supplies-table-body');
-            if (!tbody) return;
-            const items = filterByAccessibleBuildings(state.supplies, 'building');
-            tbody.innerHTML = items.length ? items.map(s => {
-                const low = s.qty <= s.min;
-                return `
-                    <tr class="border-b border-slate-100 text-xs">
-                        <td class="p-3 font-bold text-[#0f2942]">${escapeHtml(s.building)}</td>
-                        <td class="p-3 font-semibold">${escapeHtml(s.item)}</td>
-                        <td class="p-3">${s.qty} / Mín: ${s.min}</td>
-                        <td class="p-3 font-bold">${formatCLP(s.qty * s.cost)}</td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${low ? 'Stock Crítico' : 'Óptimo'}</span></td>
-                    </tr>
-                `;
-            }).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin insumos registrados.</td></tr>';
+            const reqBody = document.getElementById('supplies-request-table-body');
+            const bldFilter = document.getElementById('supply-filter-building')?.value || 'ALL';
+            let items = filterByAccessibleBuildings(state.supplies, 'building');
+            if (bldFilter !== 'ALL') items = items.filter(s => s.building === bldFilter);
+
+            const requestItems = items.filter(s => Number(s.qty) <= Number(s.min) || Number(s.reqQty) > 0);
+            const totalVal = items.reduce((a, s) => a + ((Number(s.qty) || 0) * (Number(s.cost) || 0)), 0);
+
+            const kpiTotal = document.getElementById('supply-kpi-total');
+            const kpiReq = document.getElementById('supply-kpi-req');
+            const kpiVal = document.getElementById('supply-kpi-val');
+            if (kpiTotal) kpiTotal.textContent = String(items.length);
+            if (kpiReq) kpiReq.textContent = String(requestItems.length);
+            if (kpiVal) kpiVal.textContent = formatCLP(totalVal);
+
+            if (tbody) {
+                tbody.innerHTML = items.length ? items.map(s => {
+                    const low = Number(s.qty) <= Number(s.min);
+                    return `
+                        <tr class="border-b border-slate-100 text-xs">
+                            <td class="p-3 font-bold text-[#0f2942]">${escapeHtml(s.building)}</td>
+                            <td class="p-3 font-semibold">${escapeHtml(s.item)}</td>
+                            <td class="p-3"><strong>${s.qty}</strong> / Mín: ${s.min}</td>
+                            <td class="p-3 font-bold">${formatCLP((Number(s.qty) || 0) * (Number(s.cost) || 0))}</td>
+                            <td class="p-3 flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${low ? 'Stock Crítico' : 'Óptimo'}</span>
+                                <button type="button" onclick="adjustSupplyStock('${s.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700">−</button>
+                                <button type="button" onclick="adjustSupplyStock('${s.id}', 1)" class="w-6 h-6 rounded-lg bg-sky-100 hover:bg-sky-200 font-black text-[#0f2942]">+</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin insumos registrados en esta bodega.</td></tr>';
+            }
+
+            if (reqBody) {
+                reqBody.innerHTML = requestItems.length ? requestItems.map(s => {
+                    const suggestedQty = Number(s.reqQty) > 0 ? Number(s.reqQty) : Math.max(0, (Number(s.min) || 0) - (Number(s.qty) || 0));
+                    const estCost = suggestedQty * (Number(s.cost) || 0);
+                    return `
+                        <tr class="border-b border-amber-100 text-xs">
+                            <td class="p-3 font-bold text-[#0f2942]">${escapeHtml(s.building)}</td>
+                            <td class="p-3 font-semibold">${escapeHtml(s.item)}</td>
+                            <td class="p-3 text-rose-700 font-bold">${s.qty} (Mín: ${s.min})</td>
+                            <td class="p-3 font-black text-amber-800">${suggestedQty} un.</td>
+                            <td class="p-3 font-bold text-[#0f2942]">${formatCLP(estCost)}</td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="5" class="p-5 text-center text-xs text-emerald-700 font-semibold">✓ Todo el stock de bodega está en nivel óptimo. No hay insumos pendientes por solicitar.</td></tr>';
+            }
+        }
+
+        async function exportSuppliesRequestPDF() {
+            const bldFilter = document.getElementById('supply-filter-building')?.value || 'ALL';
+            let items = filterByAccessibleBuildings(state.supplies, 'building');
+            if (bldFilter !== 'ALL') items = items.filter(s => s.building === bldFilter);
+            const requestItems = items.filter(s => Number(s.qty) < Number(s.min) || Number(s.reqQty) > 0);
+            await createEditorialPDF({
+                title: 'DETALLE DE INSUMOS A SOLICITAR (BODEGA)',
+                subtitle: `Total ítems a solicitar: ${requestItems.length}`,
+                community: bldFilter === 'ALL' ? getAccessibleBuildings().join(' • ') : bldFilter,
+                tables: [{
+                    head: ['Comunidad', 'Insumo', 'Stock Actual', 'Mínimo', 'Cant. a Solicitar', 'Costo Estimado'],
+                    body: requestItems.length ? requestItems.map(s => {
+                        const suggestedQty = Number(s.reqQty) > 0 ? Number(s.reqQty) : Math.max(0, (Number(s.min) || 0) - (Number(s.qty) || 0));
+                        return [s.building, s.item, s.qty, s.min, suggestedQty, formatCLP(suggestedQty * (Number(s.cost) || 0))];
+                    }) : [['-', 'Sin insumos pendientes de solicitud', '-', '-', '-', '$0']]
+                }],
+                fileName: `Solicitud_Insumos_${new Date().toISOString().slice(0, 10)}.pdf`
+            });
         }
 
         async function exportSuppliesGlobalPDF() {
-            const items = filterByAccessibleBuildings(state.supplies, 'building');
+            const bldFilter = document.getElementById('supply-filter-building')?.value || 'ALL';
+            let items = filterByAccessibleBuildings(state.supplies, 'building');
+            if (bldFilter !== 'ALL') items = items.filter(s => s.building === bldFilter);
+            const totalVal = items.reduce((a, s) => a + ((Number(s.qty) || 0) * (Number(s.cost) || 0)), 0);
             await createEditorialPDF({
-                title: 'INVENTARIO DE INSUMOS Y BODEGA',
-                subtitle: `Artículos registrados: ${items.length}`,
-                community: getAccessibleBuildings().join(' • '),
+                title: 'INVENTARIO GLOBAL DE INSUMOS EN BODEGA',
+                subtitle: `Total ítems: ${items.length} • Valorización total: ${formatCLP(totalVal)}`,
+                community: bldFilter === 'ALL' ? getAccessibleBuildings().join(' • ') : bldFilter,
                 tables: [{
-                    head: ['Comunidad', 'Insumo', 'Stock Actual', 'Stock Mínimo', 'Valorización'],
-                    body: items.map(s => [s.building, s.item, s.qty, s.min, formatCLP(s.qty * s.cost)])
+                    head: ['Comunidad', 'Insumo', 'Stock Actual', 'Mínimo', 'Costo Unit.', 'Valor Total', 'Estado'],
+                    body: items.length ? items.map(s => {
+                        const qty = Number(s.qty) || 0;
+                        const min = Number(s.min) || 0;
+                        const cost = Number(s.cost) || 0;
+                        const low = qty <= min;
+                        return [s.building, s.item, qty, min, formatCLP(cost), formatCLP(qty * cost), low ? 'Stock Crítico' : 'Óptimo'];
+                    }) : [['-', 'Sin insumos registrados en bodega', '-', '-', '-', '$0', '-']]
                 }],
+                orientation: 'l',
                 fileName: `Inventario_Insumos_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
@@ -3108,12 +3857,15 @@ Extrae exactamente:
             const items = filterByAccessibleBuildings(state.staffLogs, 'building');
             await createEditorialPDF({
                 title: 'BITÁCORA CONSOLIDADA DE PERSONAL',
-                subtitle: `Registros: ${items.length}`,
+                subtitle: `Total registros: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Fecha', 'Comunidad', 'Trabajador', 'Tipo', 'Detalle'],
-                    body: items.map(l => [l.date, l.building, l.worker, l.type, l.detail])
+                    head: ['Fecha', 'Comunidad', 'Trabajador', 'RUT', 'Tipo', 'Detalle'],
+                    body: items.length
+                        ? items.map(l => [l.date, l.building, l.worker, l.rut || '-', l.type, l.detail])
+                        : [['-', '-', 'Sin registros en bitácora', '-', '-', '-']]
                 }],
+                orientation: 'l',
                 fileName: `Bitacora_Personal_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
@@ -3121,7 +3873,7 @@ Extrae exactamente:
         function saveVacationForm(event) {
             event.preventDefault();
             const building = document.getElementById('vac-building').value;
-            if (!canAccessBuilding(building)) return;
+            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
             const worker = document.getElementById('vac-worker').value.trim();
             const rut = document.getElementById('vac-rut').value.trim();
             const start = document.getElementById('vac-start').value;
@@ -3130,65 +3882,60 @@ Extrae exactamente:
             const replacement = document.getElementById('vac-replacement').value.trim();
             autoLearnWorker(worker, rut);
             if (replacement) autoLearnWorker(replacement);
+            if (!Array.isArray(state.vacations)) state.vacations = [];
             state.vacations.unshift({ id: 'VAC-' + Date.now(), building, worker, rut, start, end, days, replacement });
             event.target.reset();
             syncCollectionToCloud();
             renderVacationsModule();
-            showToast('Período de vacaciones registrado.');
+            showToast('Vacaciones registradas correctamente.');
         }
 
         function renderVacationsModule() {
             const tbody = document.getElementById('vacations-table-body');
             if (!tbody) return;
-            const items = filterByAccessibleBuildings(state.vacations, 'building');
+            const items = filterByAccessibleBuildings(state.vacations || [], 'building');
             tbody.innerHTML = items.length ? items.map(v => `
                 <tr class="border-b border-slate-100 text-xs">
-                    <td class="p-3"><p class="font-bold text-[#0f2942]">${escapeHtml(v.worker)}</p><p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(v.building)}</p></td>
-                    <td class="p-3">${escapeHtml(v.start)} al ${escapeHtml(v.end)}</td>
-                    <td class="p-3 font-extrabold">${v.days} días hábiles</td>
-                    <td class="p-3">${escapeHtml(v.replacement || 'Sin reemplazo')}</td>
-                    <td class="p-3"><button onclick="exportSingleVacationPDF('${v.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button></td>
+                    <td class="p-3"><p class="font-bold text-[#0f2942]">${escapeHtml(v.worker)}</p><p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(v.building)} • ${escapeHtml(v.rut || '-')}</p></td>
+                    <td class="p-3">${escapeHtml(v.start)} → ${escapeHtml(v.end)}</td>
+                    <td class="p-3 font-black text-[#0f2942]">${v.days} días hábiles</td>
+                    <td class="p-3 font-semibold">${escapeHtml(v.replacement || 'Sin asignar')}</td>
+                    <td class="p-3"><button onclick="exportVacationsGlobalPDF()" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">PDF</button></td>
                 </tr>
-            `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin vacaciones registradas.</td></tr>';
-        }
-
-        async function exportSingleVacationPDF(id) {
-            const v = state.vacations.find(x => x.id === id);
-            if (!v) return;
-            await createEditorialPDF({
-                title: 'COMPROBANTE DE FERIADO ANUAL (VACACIONES)',
-                subtitle: `Trabajador: ${v.worker}`,
-                community: v.building,
-                tables: [{
-                    head: ['Antecedente', 'Detalle'],
-                    body: [
-                        ['Comunidad', v.building],
-                        ['Trabajador', `${v.worker} (${v.rut || '-'})`],
-                        ['Fecha Inicio / Término', `${v.start} al ${v.end}`],
-                        ['Días Hábiles Autorizados', `${v.days} días`],
-                        ['Reemplazante Asignado', v.replacement || 'No requiere']
-                    ]
-                }],
-                fileName: `Comprobante_Vacaciones_${v.worker.replace(/\s+/g, '_')}.pdf`
-            });
+            `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin registros de vacaciones.</td></tr>';
         }
 
         async function exportVacationsGlobalPDF() {
-            const items = filterByAccessibleBuildings(state.vacations, 'building');
+            const items = filterByAccessibleBuildings(state.vacations || [], 'building');
             await createEditorialPDF({
-                title: 'PROGRAMA CONSOLIDADO DE VACACIONES',
-                subtitle: `Registros: ${items.length}`,
+                title: 'CONTROL DE FERIADO ANUAL (VACACIONES)',
+                subtitle: `Total registros: ${items.length}`,
                 community: getAccessibleBuildings().join(' • '),
                 tables: [{
-                    head: ['Comunidad', 'Trabajador', 'Desde', 'Hasta', 'Días', 'Reemplazo'],
-                    body: items.map(v => [v.building, v.worker, v.start, v.end, v.days, v.replacement || '-'])
+                    head: ['Comunidad', 'Trabajador', 'RUT', 'Período', 'Días Hábiles', 'Reemplazante'],
+                    body: items.length
+                        ? items.map(v => [v.building, v.worker, v.rut || '-', `${v.start} al ${v.end}`, v.days, v.replacement || '-'])
+                        : [['-', 'Sin registros de vacaciones', '-', '-', '-', '-']]
                 }],
+                orientation: 'l',
                 fileName: `Vacaciones_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
 
-        function saveStaffProfileForm(event) {
+        function readFileMetaAsAttachment(inputId) {
+            return new Promise(resolve => {
+                const file = document.getElementById(inputId)?.files?.[0];
+                if (!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, data: reader.result || '' });
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function saveStaffProfileForm(event) {
             event.preventDefault();
+            const editId = document.getElementById('edit-sp-id')?.value || '';
             const building = document.getElementById('sp-building').value;
             if (!canAccessBuilding(building)) return;
             const name = document.getElementById('sp-name').value.trim();
@@ -3196,72 +3943,237 @@ Extrae exactamente:
             const role = document.getElementById('sp-role').value.trim();
             const hireDate = document.getElementById('sp-hiredate').value;
             const nationality = document.getElementById('sp-nationality').value.trim();
+            const birthDate = document.getElementById('sp-birthdate')?.value || '';
+            const marital = document.getElementById('sp-marital')?.value || 'SOLTERO/A';
+            const os10 = document.getElementById('sp-os10')?.value.trim() || 'No aplica';
             const afp = document.getElementById('sp-afp').value.trim();
             const health = document.getElementById('sp-health').value.trim();
+            const retired = document.getElementById('sp-retired')?.value || 'NO';
             const salary = document.getElementById('sp-salary').value.trim();
+            const colacion = document.getElementById('sp-colacion')?.value.trim() || '-';
+            const movilizacion = document.getElementById('sp-movilizacion')?.value.trim() || '-';
             const bank = document.getElementById('sp-bank').value.trim();
             const phone = document.getElementById('sp-phone').value.trim();
+            const email = (document.getElementById('sp-email')?.value || '').trim();
+            const address = (document.getElementById('sp-address')?.value || '').trim();
+            const sizeShirt = (document.getElementById('sp-size-shirt')?.value || '').trim();
+            const sizePants = (document.getElementById('sp-size-pants')?.value || '').trim();
+            const sizeShoes = (document.getElementById('sp-size-shoes')?.value || '').trim();
+            const sizeJacket = (document.getElementById('sp-size-jacket')?.value || '').trim();
+            const sizeBoots = (document.getElementById('sp-size-boots')?.value || '').trim();
+            const sizeFleece = (document.getElementById('sp-size-fleece')?.value || '').trim();
+            const sizes = `Polera: ${sizeShirt || '-'} | Pantalón: ${sizePants || '-'} | Zapatos: ${sizeShoes || '-'} | Casaca: ${sizeJacket || '-'} | Botas: ${sizeBoots || '-'} | Polar: ${sizeFleece || '-'}`;
+            const uploadedPhoto = await readImageFileAsDataUrl('sp-photo');
+
+            const docAfp = await readFileMetaAsAttachment('sp-doc-afp');
+            const docHealth = await readFileMetaAsAttachment('sp-doc-health');
+            const docCesantia = await readFileMetaAsAttachment('sp-doc-cesantia');
+            const docId = await readFileMetaAsAttachment('sp-doc-id');
+            const docAddress = await readFileMetaAsAttachment('sp-doc-address');
+            const docBackground = await readFileMetaAsAttachment('sp-doc-background');
 
             autoLearnWorker(name, rut, role);
 
-            state.staffProfiles.unshift({
-                id: 'PRF-' + Date.now(),
-                building,
-                name,
-                rut,
-                role,
-                hireDate,
-                nationality,
-                afp,
-                health,
-                salary,
-                bank,
-                phone
-            });
-            event.target.reset();
+            if (editId) {
+                const idx = state.staffProfiles.findIndex(x => x.id === editId);
+                if (idx >= 0) {
+                    const prev = state.staffProfiles[idx];
+                    const prevDocs = prev.docs || {};
+                    state.staffProfiles[idx] = {
+                        ...prev,
+                        building, name, rut, role, hireDate, nationality, birthDate, marital, os10,
+                        afp, health, retired, salary, colacion, movilizacion, bank, phone, email, address,
+                        sizeShirt, sizePants, sizeShoes, sizeJacket, sizeBoots, sizeFleece, sizes,
+                        photo: uploadedPhoto || prev.photo || '',
+                        docs: {
+                            afp: docAfp || prevDocs.afp || null,
+                            health: docHealth || prevDocs.health || null,
+                            cesantia: docCesantia || prevDocs.cesantia || null,
+                            id: docId || prevDocs.id || null,
+                            address: docAddress || prevDocs.address || null,
+                            background: docBackground || prevDocs.background || null
+                        }
+                    };
+                    showToast(`Ficha de ${name} actualizada.`);
+                }
+                cancelEditStaffProfile();
+            } else {
+                state.staffProfiles.unshift({
+                    id: 'PRF-' + Date.now(),
+                    building, name, rut, role, hireDate, nationality, birthDate, marital, os10,
+                    afp, health, retired, salary, colacion, movilizacion, bank, phone, email, address,
+                    sizeShirt, sizePants, sizeShoes, sizeJacket, sizeBoots, sizeFleece, sizes,
+                    photo: uploadedPhoto || '',
+                    docs: {
+                        afp: docAfp,
+                        health: docHealth,
+                        cesantia: docCesantia,
+                        id: docId,
+                        address: docAddress,
+                        background: docBackground
+                    }
+                });
+                event.target.reset();
+                showToast('Ficha de personal guardada y agregada al organigrama.');
+            }
             syncCollectionToCloud();
             renderStaffProfilesModule();
-            showToast('Ficha de personal guardada.');
+        }
+
+        function editStaffProfile(id) {
+            const p = state.staffProfiles.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('edit-sp-id').value = p.id;
+            document.getElementById('sp-building').value = p.building || '';
+            document.getElementById('sp-name').value = p.name || '';
+            document.getElementById('sp-rut').value = p.rut || '';
+            document.getElementById('sp-role').value = p.role || '';
+            document.getElementById('sp-hiredate').value = p.hireDate || '';
+            document.getElementById('sp-nationality').value = p.nationality || 'CHILENA';
+            if (document.getElementById('sp-birthdate')) document.getElementById('sp-birthdate').value = p.birthDate || '';
+            if (document.getElementById('sp-marital')) document.getElementById('sp-marital').value = p.marital || 'SOLTERO/A';
+            if (document.getElementById('sp-os10')) document.getElementById('sp-os10').value = p.os10 || 'No aplica';
+            document.getElementById('sp-afp').value = p.afp || '';
+            document.getElementById('sp-health').value = p.health || '';
+            if (document.getElementById('sp-retired')) document.getElementById('sp-retired').value = p.retired || 'NO';
+            document.getElementById('sp-salary').value = p.salary || '';
+            if (document.getElementById('sp-colacion')) document.getElementById('sp-colacion').value = p.colacion || '';
+            if (document.getElementById('sp-movilizacion')) document.getElementById('sp-movilizacion').value = p.movilizacion || '';
+            document.getElementById('sp-bank').value = p.bank || '';
+            document.getElementById('sp-phone').value = p.phone || '';
+            if (document.getElementById('sp-email')) document.getElementById('sp-email').value = p.email || '';
+            if (document.getElementById('sp-address')) document.getElementById('sp-address').value = p.address || '';
+            if (document.getElementById('sp-size-shirt')) document.getElementById('sp-size-shirt').value = p.sizeShirt || '';
+            if (document.getElementById('sp-size-pants')) document.getElementById('sp-size-pants').value = p.sizePants || '';
+            if (document.getElementById('sp-size-shoes')) document.getElementById('sp-size-shoes').value = p.sizeShoes || '';
+            if (document.getElementById('sp-size-jacket')) document.getElementById('sp-size-jacket').value = p.sizeJacket || '';
+            if (document.getElementById('sp-size-boots')) document.getElementById('sp-size-boots').value = p.sizeBoots || '';
+            if (document.getElementById('sp-size-fleece')) document.getElementById('sp-size-fleece').value = p.sizeFleece || '';
+            const btn = document.getElementById('btn-save-sp');
+            if (btn) btn.textContent = '💾 Guardar Cambios';
+            document.getElementById('btn-cancel-edit-sp')?.classList.remove('hidden');
+            document.getElementById('sp-name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditStaffProfile() {
+            const idEl = document.getElementById('edit-sp-id');
+            if (idEl) idEl.value = '';
+            document.getElementById('sp-name')?.form?.reset();
+            const btn = document.getElementById('btn-save-sp');
+            if (btn) btn.textContent = '+ Guardar Ficha Personal';
+            document.getElementById('btn-cancel-edit-sp')?.classList.add('hidden');
+        }
+
+        function deleteStaffProfile(id) {
+            state.staffProfiles = state.staffProfiles.filter(x => x.id !== id);
+            syncCollectionToCloud();
+            renderStaffProfilesModule();
+            showToast('Ficha de personal eliminada.');
         }
 
         function renderStaffProfilesModule() {
             const tbody = document.getElementById('staff-profiles-table-body');
             if (!tbody) return;
             const items = filterByAccessibleBuildings(state.staffProfiles, 'building');
-            tbody.innerHTML = items.length ? items.map(p => `
+            tbody.innerHTML = items.length ? items.map(p => {
+                const avatar = p.photo
+                    ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">`
+                    : `<div class="w-10 h-10 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">${escapeHtml((p.name || 'P').slice(0, 2).toUpperCase())}</div>`;
+                return `
                 <tr class="border-b border-slate-100 text-xs">
-                    <td class="p-3"><p class="font-bold text-[#0f2942]">${escapeHtml(p.name)}</p><p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(p.building)} • ${escapeHtml(p.rut)}</p></td>
-                    <td class="p-3 font-semibold">${escapeHtml(p.role)}</td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2.5">
+                            ${avatar}
+                            <div>
+                                <p class="font-bold text-[#0f2942]">${escapeHtml(p.name)}</p>
+                                <p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(p.building)} • ${escapeHtml(p.rut)}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <p class="font-semibold">${escapeHtml(p.role)}</p>
+                        ${p.sizes ? `<p class="text-[10px] text-slate-400">Tallas: ${escapeHtml(p.sizes)}</p>` : ''}
+                    </td>
                     <td class="p-3">${escapeHtml(p.afp || '-')} / ${escapeHtml(p.health || '-')}</td>
-                    <td class="p-3">${escapeHtml(p.bank || '-')}</td>
-                    <td class="p-3"><button onclick="exportSingleStaffProfilePDF('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[11px] font-bold">Ficha PDF</button></td>
+                    <td class="p-3">
+                        <p>${escapeHtml(p.phone || '-')}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(p.bank || '-')}</p>
+                    </td>
+                    <td class="p-3 flex flex-wrap gap-1">
+                        <button type="button" onclick="editStaffProfile('${p.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                        <button type="button" onclick="exportSingleStaffProfilePDF('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">Ficha PDF</button>
+                        <button type="button" onclick="deleteStaffProfile('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>
+                    </td>
                 </tr>
-            `).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin fichas de personal registradas.</td></tr>';
+            `;
+            }).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin fichas de personal registradas.</td></tr>';
             renderOrgChartPreview();
         }
 
         async function exportSingleStaffProfilePDF(id) {
             const p = state.staffProfiles.find(x => x.id === id);
             if (!p) return;
+            const bldMeta = (state.buildings || []).find(b => b.name === p.building) || {};
+            const docs = p.docs || {};
+            const docLabel = (d, fallback = 'Pendiente') => d && d.name ? `Adjunto (${d.name})` : fallback;
             await createEditorialPDF({
-                title: `FICHA DE INGRESO PERSONAL ${p.name.toUpperCase()}`,
-                subtitle: `Cargo: ${p.role}`,
-                community: p.building,
-                tables: [{
-                    head: ['Antecedente', 'Detalle'],
-                    body: [
-                        ['Comunidad / Edificio', p.building],
-                        ['Nombre Completo', p.name],
-                        ['RUT / Nacionalidad', `${p.rut} • ${p.nationality || 'CHILENA'}`],
-                        ['Cargo y Jornada', p.role],
-                        ['Fecha de Ingreso', p.hireDate || '-'],
-                        ['AFP / Salud', `${p.afp || '-'} / ${p.health || '-'}`],
-                        ['Remuneración Pactada', p.salary || '-'],
-                        ['Cuenta Bancaria', p.bank || '-'],
-                        ['Teléfono Contacto', p.phone || '-']
-                    ]
-                }],
+                title: `FICHA DE INGRESO PERSONAL • ${p.name.toUpperCase()}`,
+                subtitle: `Emitido: ${new Date().toLocaleDateString('es-CL')} • RUT 77.729.716-3`,
+                community: `${p.building}${bldMeta.rut ? ' | RUT: ' + bldMeta.rut : ''}${bldMeta.address ? ' | ' + bldMeta.address : ''}`,
+                tables: [
+                    {
+                        head: ['ANTECEDENTES DE COMUNIDAD Y CARGO', 'DETALLE'],
+                        body: [
+                            ['Comunidad / Edificio', `${p.building}${bldMeta.address ? ' (' + bldMeta.address + ')' : ''}`],
+                            ['Fecha de Ingreso', p.hireDate || '-'],
+                            ['Cargo y Jornada', p.role || '-']
+                        ]
+                    },
+                    {
+                        head: ['ANTECEDENTES PERSONALES, PREVISIONALES Y BANCARIOS', 'INFORMACIÓN'],
+                        body: [
+                            ['Nombre Completo', p.name],
+                            ['RUT / Nacionalidad', `${p.rut}  ${p.nationality || 'CHILENA'}`],
+                            ['Fecha Nacimiento / Estado Civil', `${p.birthDate || '-'}  ${p.marital || '-'}`],
+                            ['Dirección Particular', p.address || '-'],
+                            ['Teléfono / Curso OS10', `${p.phone || '-'} | ${p.os10 || 'No aplica'}`],
+                            ['AFP / Salud / Pensionado', `${p.afp || '-'} / ${p.health || '-'} | Jubilado: ${p.retired || 'NO'}`],
+                            ['Sueldo / Colación / Movilización', `${p.salary || '-'} | Col: ${p.colacion || '-'} | Mov: ${p.movilizacion || '-'}`],
+                            ['Ropa de Trabajo (Tallas)', p.sizes || '-'],
+                            ['Cuenta Bancaria Transferencia', `${p.bank || '-'}${p.email ? ' ' + p.email : ''}`]
+                        ]
+                    },
+                    {
+                        head: ['CARPETA DIGITAL DOCUMENTOS', 'ARCHIVO ADJUNTO'],
+                        body: [
+                            ['Certificado Afiliación AFP', docLabel(docs.afp)],
+                            ['Certificado Afiliación Salud', docLabel(docs.health)],
+                            ['Comprobante Cesantía / Jubilado', docLabel(docs.cesantia, p.retired === 'SÍ' ? 'Pendiente' : 'No aplica')],
+                            ['Copia Cédula de Identidad', docLabel(docs.id)],
+                            ['Comprobante de Domicilio', docLabel(docs.address)],
+                            ['Certificado de Antecedentes', docLabel(docs.background)]
+                        ]
+                    }
+                ],
+                evidenceImage: p.photo || '',
                 fileName: `Ficha_Personal_${p.name.replace(/\s+/g, '_')}.pdf`
+            });
+        }
+
+        async function exportStaffProfilesGlobalPDF() {
+            const items = filterByAccessibleBuildings(state.staffProfiles, 'building');
+            await createEditorialPDF({
+                title: 'NÓMINA GLOBAL DE FICHAS DE INGRESO DEL PERSONAL',
+                subtitle: `Total fichas registradas: ${items.length}`,
+                community: getAccessibleBuildings().join(' • '),
+                orientation: 'l',
+                tables: [{
+                    head: ['Comunidad', 'Nombre Completo', 'RUT', 'Cargo y Jornada', 'Ingreso', 'AFP / Salud', 'Teléfono', 'Tallas'],
+                    body: items.length
+                        ? items.map(p => [p.building, p.name, p.rut, p.role, p.hireDate || '-', `${p.afp || '-'} / ${p.health || '-'}`, p.phone || '-', p.sizes || '-'])
+                        : [['-', 'Sin fichas de personal registradas', '-', '-', '-', '-', '-', '-']]
+                }],
+                fileName: `Nomina_Personal_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
 
@@ -3279,18 +4191,25 @@ Extrae exactamente:
             if (!box) return;
             const staff = filterByAccessibleBuildings(state.staffProfiles, 'building').filter(p => p.building === bld);
             box.innerHTML = `
-                <div class="text-center space-y-3">
-                    <div class="inline-block px-4 py-2 rounded-2xl bg-[#0f2942] text-white text-xs font-black">
+                <div class="text-center space-y-4">
+                    <div class="inline-block px-5 py-2.5 rounded-2xl bg-[#0f2942] text-white text-xs font-black shadow">
                         ANDREÜ Asesoría y Administración • ${escapeHtml(bld || 'Comunidad')}
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                        ${staff.length ? staff.map(s => `
-                            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs">
-                                <p class="font-black text-[#0f2942]">${escapeHtml(s.name)}</p>
-                                <p class="text-[11px] font-bold text-[#569ba8]">${escapeHtml(s.role)}</p>
-                                <p class="text-[10px] text-slate-500">${escapeHtml(s.rut)}</p>
+                    <div class="w-0.5 h-5 bg-[#569ba8] mx-auto -my-2"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                        ${staff.length ? staff.map(s => {
+                            const avatar = s.photo
+                                ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name)}" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-[#569ba8] shadow-sm">`
+                                : `<div class="w-20 h-20 mx-auto rounded-full bg-[#569ba8]/15 border-2 border-[#569ba8] text-[#0f2942] text-xl font-black flex items-center justify-center">${escapeHtml((s.name || 'P').slice(0, 2).toUpperCase())}</div>`;
+                            return `
+                            <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-sm text-xs space-y-1.5">
+                                ${avatar}
+                                <p class="font-black text-[#0f2942] text-sm pt-1">${escapeHtml(s.name)}</p>
+                                <p class="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-bold text-[#569ba8]">${escapeHtml(s.role)}</p>
+                                <p class="text-[10px] text-slate-400">${escapeHtml(s.rut)}${s.phone ? ' • ' + escapeHtml(s.phone) : ''}</p>
                             </div>
-                        `).join('') : '<p class="col-span-3 text-xs text-slate-400">Agrega fichas de personal en esta comunidad para visualizar el organigrama.</p>'}
+                        `;
+                        }).join('') : '<p class="col-span-3 text-xs text-slate-400 py-4">Agrega fichas de personal en esta comunidad para generar automáticamente el organigrama con foto, nombre y cargo.</p>'}
                     </div>
                 </div>
             `;
