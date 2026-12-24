@@ -206,6 +206,9 @@
                     <button onclick="openUsersModal()" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold">
                         👥 Usuarios
                     </button>
+                    <button onclick="openDeleteRequestsModal()" class="superadmin-only hidden relative px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold">
+                        🗑️ Solicitudes <span id="del-req-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+                    </button>
                     <button onclick="document.getElementById('modal-brand')?.classList.remove('hidden')" class="superadmin-only hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-extrabold">
                         🏛️ Logo / Timbre
                     </button>
@@ -1625,6 +1628,20 @@
         </div>
     </div>
 
+    <!-- Modal Solicitudes de Eliminación (Superadmin) -->
+    <div id="modal-delete-requests" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <h3 class="text-base font-black text-[#0f2942]">🗑️ Solicitudes de Eliminación Pendientes</h3>
+                    <p class="text-[11px] text-slate-500">Solo el Superadmin puede aprobar o rechazar la eliminación definitiva de registros solicitada por otros usuarios.</p>
+                </div>
+                <button onclick="document.getElementById('modal-delete-requests').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-extrabold">✕</button>
+            </div>
+            <div id="delete-requests-list" class="space-y-2.5"></div>
+        </div>
+    </div>
+
     <!-- Modal Logo y Timbre (Superadmin) -->
     <div id="modal-brand" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -1727,6 +1744,7 @@
             residenceCerts: [],
             templateDocs: [],
             lawNotices: [],
+            deleteRequests: [],
             brandLogo: '',
             brandStamp: ''
         };
@@ -5047,8 +5065,112 @@ Extrae exactamente:
             return new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
         }
 
+        function updateDeleteRequestsBadge() {
+            const badge = document.getElementById('del-req-badge');
+            if (!badge) return;
+            const pendingCount = (state.deleteRequests || []).filter(r => r.status === 'PENDING').length;
+            badge.textContent = String(pendingCount);
+            badge.classList.toggle('hidden', pendingCount === 0);
+        }
+
+        function requestOrDeleteRecord(collectionKey, id, label, onAfter) {
+            const arr = state[collectionKey];
+            if (!Array.isArray(arr)) return;
+            const item = arr.find(x => x.id === id);
+            if (!item) return;
+
+            if (state.currentUser?.isSuperAdmin) {
+                state[collectionKey] = arr.filter(x => x.id !== id);
+                syncCollectionToCloud();
+                if (typeof onAfter === 'function') onAfter();
+                updateDeleteRequestsBadge();
+                showToast(`Registro eliminado definitivamente por Superadmin.`);
+                return;
+            }
+
+            if (!Array.isArray(state.deleteRequests)) state.deleteRequests = [];
+            const alreadyPending = state.deleteRequests.some(
+                r => r.status === 'PENDING' && r.collectionKey === collectionKey && r.itemId === id
+            );
+            if (alreadyPending) {
+                return showToast('Ya existe una solicitud de eliminación pendiente para este registro.', 'error');
+            }
+
+            const nowStamp = getChecklistNowTimestamp();
+            state.deleteRequests.unshift({
+                id: 'DEL-' + Date.now(),
+                collectionKey,
+                itemId: id,
+                label: label || id,
+                building: item.building || 'General',
+                requestedBy: state.currentUser?.name || state.currentUser?.username || 'Usuario',
+                requestedAt: nowStamp,
+                status: 'PENDING'
+            });
+            syncCollectionToCloud();
+            updateDeleteRequestsBadge();
+            showToast(`Solicitud enviada al Administrador para aprobar la eliminación (${nowStamp}).`);
+        }
+
+        function openDeleteRequestsModal() {
+            if (!state.currentUser?.isSuperAdmin) {
+                return showToast('Solo el Superadmin puede revisar solicitudes de eliminación.', 'error');
+            }
+            renderDeleteRequestsModal();
+            document.getElementById('modal-delete-requests')?.classList.remove('hidden');
+        }
+
+        function renderDeleteRequestsModal() {
+            const box = document.getElementById('delete-requests-list');
+            if (!box) return;
+            const list = (state.deleteRequests || []).filter(r => r.status === 'PENDING');
+            box.innerHTML = list.length ? list.map(r => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <p class="font-black text-[#0f2942] truncate">${escapeHtml(r.label)}</p>
+                        <p class="text-[11px] text-[#569ba8] font-bold">Comunidad: ${escapeHtml(r.building)} • ID: ${escapeHtml(r.itemId)}</p>
+                        <p class="text-[10px] text-slate-500">Solicitado por <strong>${escapeHtml(r.requestedBy)}</strong> el ${escapeHtml(r.requestedAt)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="approveDeleteRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold">Aprobar y Eliminar</button>
+                        <button type="button" onclick="rejectDeleteRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-extrabold">Rechazar</button>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-center text-xs text-slate-400 py-6">No hay solicitudes de eliminación pendientes.</p>';
+        }
+
+        function approveDeleteRequest(reqId) {
+            if (!state.currentUser?.isSuperAdmin) return;
+            const req = (state.deleteRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+            if (Array.isArray(state[req.collectionKey])) {
+                state[req.collectionKey] = state[req.collectionKey].filter(x => x.id !== req.itemId);
+            }
+            req.status = 'APPROVED';
+            req.resolvedAt = getChecklistNowTimestamp();
+            syncCollectionToCloud();
+            renderDeleteRequestsModal();
+            updateDeleteRequestsBadge();
+            renderAllModules();
+            showToast(`Eliminación aprobada: "${req.label}".`);
+        }
+
+        function rejectDeleteRequest(reqId) {
+            if (!state.currentUser?.isSuperAdmin) return;
+            const req = (state.deleteRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+            req.status = 'REJECTED';
+            req.resolvedAt = getChecklistNowTimestamp();
+            syncCollectionToCloud();
+            renderDeleteRequestsModal();
+            updateDeleteRequestsBadge();
+            showToast(`Solicitud rechazada: "${req.label}".`);
+        }
+
         function ensureSavedChecklistPoints() {
-            if (!Array.isArray(state.savedChecklistPoints)) state.savedChecklistPoints = [];
+            if (!Array.isArray(state.savedChecklistPoints)) {
+                state.savedChecklistPoints = [];
+            }
             return state.savedChecklistPoints;
         }
 
@@ -5306,10 +5428,10 @@ Extrae exactamente:
         }
 
         function deleteChecklistTask(id) {
-            state.dailyChecklist = (state.dailyChecklist || []).filter(x => x.id !== id);
-            syncCollectionToCloud();
-            renderTasksChecklistModule();
-            showToast('Ítem eliminado del checklist.');
+            const item = (state.dailyChecklist || []).find(x => x.id === id);
+            requestOrDeleteRecord('dailyChecklist', id, `Checklist: ${item?.id || id} - ${item?.title || ''}`, () => {
+                renderTasksChecklistModule();
+            });
         }
 
         function copyChecklistPublicLink(id) {
@@ -5322,9 +5444,17 @@ Extrae exactamente:
                 folio: item.id,
                 community: item.building,
                 title: item.title,
-                status: item.done ? `Cumplida (${item.completedAt || '-'})` : 'Pendiente',
-                detail: `Responsable: ${item.responsible} • Fecha: ${item.date || '-'} • Prioridad: ${item.priority || 'Normal'}${item.notes ? ' • Comentarios: ' + item.notes : ''}${subpointsText}`,
+                status: item.done ? 'Cumplida' : 'Pendiente',
+                detail: `Responsable: ${item.responsible} • Comentarios: ${item.notes || '-'}${subpointsText}`,
                 image: item.image || ''
+            });
+        }
+
+        function deleteTaskItem(id) {
+            const t = state.tasks.find(x => x.id === id);
+            requestOrDeleteRecord('tasks', id, `Matriz: ${t?.id || id} - ${t?.title || ''}`, () => {
+                renderMatrixModule();
+                renderDashboardModule();
             });
         }
 
@@ -5523,46 +5653,52 @@ Extrae exactamente:
             const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
             await createEditorialPDF({
-                title: 'REPORTE DE TAREAS, CHECKLIST Y CUMPLIMIENTO',
-                subtitle: `Cumplimiento Global: ${doneCount}/${total} tareas (${pct}%)`,
+                title: 'REPORTE DE CUMPLIMIENTO • LISTA DE TAREAS Y CHECKLIST',
+                subtitle: `Total: ${total} • Cumplidas: ${doneCount} • Cumplimiento: ${pct}%`,
                 community: bldFilter === 'ALL' ? getAccessibleBuildings().join(' • ') : bldFilter,
                 tables: [{
-                    head: ['Folio', 'Comunidad', 'Tarea', 'Responsable', 'Puntos', 'Última Mod.', 'Comentarios', 'Estado'],
+                    head: ['Folio', 'Comunidad', 'Tarea / Ítem', 'Responsable', 'Fecha', 'Estado / Cumplimiento', 'Puntos / Comentarios', 'Últ. Mod.'],
                     body: items.length
                         ? items.map(x => {
-                            const sp = Array.isArray(x.subpoints) ? x.subpoints : [];
-                            const spSummary = sp.length ? `${sp.filter(s => s.done).length}/${sp.length}` : '-';
+                            const subpoints = Array.isArray(x.subpoints) ? x.subpoints : [];
+                            const pts = subpoints.map(s => `${s.done ? '[✓]' : '[ ]'} ${s.text}`).join('; ');
                             return [
                                 x.id,
                                 x.building,
                                 x.title,
                                 x.responsible,
-                                spSummary,
-                                x.updatedAt || '-',
-                                x.notes || '-',
-                                x.done ? `✓ Cumplida (${x.completedAt || '-'})` : 'Pendiente'
+                                x.date || '-',
+                                x.done ? `✓ Cumplida (${x.completedAt || '-'})` : 'Pendiente',
+                                `${pts}${x.notes ? (pts ? ' | ' : '') + x.notes : ''}` || '-',
+                                x.updatedAt || '-'
                             ];
                         })
-                        : [['-', '-', 'Sin tareas registradas', '-', '-', '-', '-', '-']]
+                        : [['-', '-', 'Sin tareas en checklist', '-', '-', '-', '-', '-']]
                 }],
                 orientation: 'l',
-                fileName: `Checklist_Cumplimiento_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
+                fileName: `Checklist_Tareas_ANDREU_${new Date().toISOString().slice(0, 10)}.pdf`
             });
         }
 
         // =====================================================================
         // 13. GESTIÓN DE USUARIOS, CONTRASEÑAS, IDENTIDAD Y RESPALDOS JSON/HTML
         // =====================================================================
-        function openUsersModal() {
-            if (!state.currentUser?.isSuperAdmin) {
-                return showToast('Solo el Superadmin puede gestionar usuarios.', 'error');
-            }
-            const editId = document.getElementById('edit-user-id');
-            if (editId) editId.value = '';
-            document.getElementById('user-form')?.reset();
-            renderUserBuildingCheckboxes([]);
-            renderUsersModalList();
-            document.getElementById('modal-users')?.classList.remove('hidden');
+        function renderAllModules() {
+            renderMatrixModule();
+            renderTasksChecklistModule();
+            renderDashboardModule();
+            renderShiftsModule();
+            renderStewardModule();
+            renderMetersModule();
+            renderAuditModule();
+            renderHolidaysModule();
+            renderSuppliesModule();
+            renderStaffLogModule();
+            renderVacationsModule();
+            renderStaffProfilesModule();
+            renderDocumentsModule();
+            renderTemplatesModule();
+            updateDeleteRequestsBadge();
         }
 
         function renderUserBuildingCheckboxes(selected = []) {
