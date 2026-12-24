@@ -4083,98 +4083,93 @@ Extrae exactamente:
         }
 
         function deleteStaffProfile(id) {
-            state.staffProfiles = state.staffProfiles.filter(x => x.id !== id);
-            syncCollectionToCloud();
-            renderStaffProfilesModule();
-            showToast('Ficha de personal eliminada.');
+            const p = state.staffProfiles.find(x => x.id === id);
+            requestOrDeleteRecord('staffProfiles', id, `Ficha Personal: ${p?.name || id}`, () => {
+                renderStaffProfilesModule();
+            });
         }
 
         function renderStaffProfilesModule() {
             const tbody = document.getElementById('staff-profiles-table-body');
-            if (!tbody) return;
-            const items = filterByAccessibleBuildings(state.staffProfiles, 'building');
-            tbody.innerHTML = items.length ? items.map(p => {
-                const avatar = p.photo
-                    ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">`
-                    : `<div class="w-10 h-10 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">${escapeHtml((p.name || 'P').slice(0, 2).toUpperCase())}</div>`;
-                return `
-                <tr class="border-b border-slate-100 text-xs">
-                    <td class="p-3">
-                        <div class="flex items-center gap-2.5">
-                            ${avatar}
-                            <div>
-                                <p class="font-bold text-[#0f2942]">${escapeHtml(p.name)}</p>
-                                <p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(p.building)} • ${escapeHtml(p.rut)}</p>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="p-3">
-                        <p class="font-semibold">${escapeHtml(p.role)}</p>
-                        ${p.sizes ? `<p class="text-[10px] text-slate-400">Tallas: ${escapeHtml(p.sizes)}</p>` : ''}
-                    </td>
-                    <td class="p-3">${escapeHtml(p.afp || '-')} / ${escapeHtml(p.health || '-')}</td>
-                    <td class="p-3">
-                        <p>${escapeHtml(p.phone || '-')}</p>
-                        <p class="text-[10px] text-slate-400">${escapeHtml(p.bank || '-')}</p>
-                    </td>
-                    <td class="p-3 flex flex-wrap gap-1">
-                        <button type="button" onclick="editStaffProfile('${p.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
-                        <button type="button" onclick="exportSingleStaffProfilePDF('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">Ficha PDF</button>
-                        <button type="button" onclick="deleteStaffProfile('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>
-                    </td>
-                </tr>
-            `;
-            }).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin fichas de personal registradas.</td></tr>';
+            if (tbody) {
+                const items = filterByAccessibleBuildings(state.staffProfiles || [], 'building');
+                tbody.innerHTML = items.length ? items.map(p => {
+                    const avatar = p.photo
+                        ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-10 h-10 rounded-full object-cover border border-[#569ba8] shrink-0">`
+                        : `<div class="w-10 h-10 rounded-full bg-[#569ba8]/15 border border-[#569ba8] text-[#0f2942] text-xs font-black flex items-center justify-center shrink-0">${escapeHtml((p.name || 'P').slice(0, 2).toUpperCase())}</div>`;
+                    return `
+                        <tr class="border-b border-slate-100 text-xs hover:bg-slate-50/70">
+                            <td class="p-3">
+                                <div class="flex items-center gap-2.5">
+                                    ${avatar}
+                                    <div>
+                                        <p class="font-bold text-[#0f2942]">${escapeHtml(p.name)}</p>
+                                        <p class="text-[11px] text-[#569ba8] font-bold">${escapeHtml(p.building)} • ${escapeHtml(p.rut)}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-3 font-semibold text-slate-700">${escapeHtml(p.role)}<p class="text-[10px] text-slate-400">Ingreso: ${escapeHtml(p.hireDate || '-')}</p></td>
+                            <td class="p-3">${escapeHtml(p.afp || '-')} / ${escapeHtml(p.health || '-')}<p class="text-[10px] text-slate-400">Jubilado: ${escapeHtml(p.retired || 'NO')}</p></td>
+                            <td class="p-3 text-[11px] text-slate-600">${escapeHtml(p.phone || '-')}<p class="text-[10px] text-slate-400 truncate max-w-[180px]">${escapeHtml(p.bank || '-')}</p></td>
+                            <td class="p-3">
+                                <div class="flex flex-wrap gap-1">
+                                    <button type="button" onclick="editStaffProfile('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">✏️ Editar</button>
+                                    <button type="button" onclick="exportSingleStaffProfilePDF('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#0f2942] text-white text-[10px] font-bold">PDF</button>
+                                    <button type="button" onclick="deleteStaffProfile('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Sin fichas de personal registradas en las comunidades autorizadas.</td></tr>';
+            }
             renderOrgChartPreview();
         }
 
         async function exportSingleStaffProfilePDF(id) {
-            const p = state.staffProfiles.find(x => x.id === id);
+            const p = (state.staffProfiles || []).find(x => x.id === id);
             if (!p) return;
-            const bldMeta = (state.buildings || []).find(b => b.name === p.building) || {};
             const docs = p.docs || {};
-            const docLabel = (d, fallback = 'Pendiente') => d && d.name ? `Adjunto (${d.name})` : fallback;
             await createEditorialPDF({
-                title: `FICHA DE INGRESO PERSONAL • ${p.name.toUpperCase()}`,
-                subtitle: `Emitido: ${new Date().toLocaleDateString('es-CL')} • RUT 77.729.716-3`,
-                community: `${p.building}${bldMeta.rut ? ' | RUT: ' + bldMeta.rut : ''}${bldMeta.address ? ' | ' + bldMeta.address : ''}`,
+                title: `FICHA DE INGRESO PERSONAL`,
+                subtitle: p.name,
+                community: p.building,
                 tables: [
                     {
-                        head: ['ANTECEDENTES DE COMUNIDAD Y CARGO', 'DETALLE'],
+                        head: ['Antecedentes de Comunidad y Cargo', 'Detalle'],
                         body: [
-                            ['Comunidad / Edificio', `${p.building}${bldMeta.address ? ' (' + bldMeta.address + ')' : ''}`],
+                            ['Comunidad / Edificio', p.building],
                             ['Fecha de Ingreso', p.hireDate || '-'],
                             ['Cargo y Jornada', p.role || '-']
                         ]
                     },
                     {
-                        head: ['ANTECEDENTES PERSONALES, PREVISIONALES Y BANCARIOS', 'INFORMACIÓN'],
+                        head: ['Antecedentes Personales, Previsionales y Bancarios', 'Información'],
                         body: [
                             ['Nombre Completo', p.name],
-                            ['RUT / Nacionalidad', `${p.rut}  ${p.nationality || 'CHILENA'}`],
-                            ['Fecha Nacimiento / Estado Civil', `${p.birthDate || '-'}  ${p.marital || '-'}`],
+                            ['RUT / Nacionalidad', `${p.rut} • ${p.nationality || '-'}`],
+                            ['Fecha Nacimiento / Estado Civil', `${p.birthDate || '-'} • ${p.marital || '-'}`],
                             ['Dirección Particular', p.address || '-'],
-                            ['Teléfono / Curso OS10', `${p.phone || '-'} | ${p.os10 || 'No aplica'}`],
-                            ['AFP / Salud / Pensionado', `${p.afp || '-'} / ${p.health || '-'} | Jubilado: ${p.retired || 'NO'}`],
+                            ['Teléfono / Curso OS10', `${p.phone || '-'} • ${p.os10 || 'No aplica'}`],
+                            ['AFP / Salud / Pensionado', `${p.afp || '-'} / ${p.health || '-'} • Jubilado: ${p.retired || 'NO'}`],
                             ['Sueldo / Colación / Movilización', `${p.salary || '-'} | Col: ${p.colacion || '-'} | Mov: ${p.movilizacion || '-'}`],
                             ['Ropa de Trabajo (Tallas)', p.sizes || '-'],
-                            ['Cuenta Bancaria Transferencia', `${p.bank || '-'}${p.email ? ' ' + p.email : ''}`]
+                            ['Cuenta Bancaria Transferencia', p.bank || '-']
                         ]
                     },
                     {
-                        head: ['CARPETA DIGITAL DOCUMENTOS', 'ARCHIVO ADJUNTO'],
+                        head: ['Carpeta Digital Documentos', 'Archivo Adjunto'],
                         body: [
-                            ['Certificado Afiliación AFP', docLabel(docs.afp)],
-                            ['Certificado Afiliación Salud', docLabel(docs.health)],
-                            ['Comprobante Cesantía / Jubilado', docLabel(docs.cesantia, p.retired === 'SÍ' ? 'Pendiente' : 'No aplica')],
-                            ['Copia Cédula de Identidad', docLabel(docs.id)],
-                            ['Comprobante de Domicilio', docLabel(docs.address)],
-                            ['Certificado de Antecedentes', docLabel(docs.background)]
+                            ['Certificado Afiliación AFP', docs.afp?.name || 'Pendiente'],
+                            ['Certificado Afiliación Salud', docs.health?.name || 'Pendiente'],
+                            ['Comprobante Cesantía / Jubilado', docs.cesantia?.name || 'No aplica'],
+                            ['Copia Cédula de Identidad', docs.id?.name || 'Pendiente'],
+                            ['Comprobante de Domicilio', docs.address?.name || 'Pendiente'],
+                            ['Certificado de Antecedentes', docs.background?.name || 'Pendiente']
                         ]
                     }
                 ],
                 evidenceImage: p.photo || '',
-                fileName: `Ficha_Personal_${p.name.replace(/\s+/g, '_')}.pdf`
+                fileName: `Ficha_Personal_${(p.name || 'Trabajador').replace(/\s+/g, '_')}.pdf`
             });
         }
 
@@ -4590,91 +4585,9 @@ Extrae exactamente:
         }
 
         function deleteTemplateDocItem(id) {
-            state.templateDocs = (state.templateDocs || []).filter(x => x.id !== id);
-            syncCollectionToCloud();
-            renderTemplatesModule();
-            showToast('Formato eliminado.');
-        }
-
-        async function saveLawNoticeForm(event) {
-            event.preventDefault();
-            const building = document.getElementById('ln-building').value;
-            if (!canAccessBuilding(building)) return showToast('Comunidad no autorizada.', 'error');
-            const commRut = document.getElementById('ln-comm-rut').value.trim();
-            const commAddress = document.getElementById('ln-comm-address').value.trim();
-            const unit = document.getElementById('ln-unit').value.trim();
-            const resident = document.getElementById('ln-resident').value.trim();
-            const sanctionType = document.getElementById('ln-sanction-type').value;
-            const fineAmount = sanctionType === 'Aviso de Cortesía' ? 0 : (Number(document.getElementById('ln-fine-amount').value) || 0);
-            const cause = document.getElementById('ln-cause').value;
-            const date = document.getElementById('ln-date').value;
-            const detail = document.getElementById('ln-detail').value.trim();
-            const image = await readImageFileAsDataUrl('ln-image');
-
-            if (!Array.isArray(state.lawNotices)) state.lawNotices = [];
-            const notice = {
-                id: 'NOT-' + String(state.lawNotices.length + 1).padStart(4, '0'),
-                building,
-                commRut,
-                commAddress,
-                unit,
-                resident,
-                sanctionType,
-                fineAmount,
-                cause,
-                date,
-                detail,
-                image
-            };
-            state.lawNotices.unshift(notice);
-            event.target.reset();
-            toggleLawNoticeFineFields();
-            syncCollectionToCloud();
-            renderTemplatesModule();
-            exportSingleLawNoticePDF(notice.id);
-        }
-
-        async function exportSingleLawNoticePDF(id) {
-            const n = (state.lawNotices || []).find(x => x.id === id);
-            if (!n) return;
-            const sanctionLabel = n.sanctionType === 'Aviso de Cortesía'
-                ? 'AVISO DE CORTESÍA (PREVENTIVO)'
-                : `${n.sanctionType.toUpperCase()}: ${n.fineAmount} ${n.sanctionType.includes('UF') ? 'UF' : 'UTM'}`;
-            await createEditorialPDF({
-                title: `NOTIFICACIÓN LEY N° 21.442 • ${n.sanctionType.toUpperCase()}`,
-                subtitle: `Folio ${n.id} • Inmueble: ${n.unit} • Fecha: ${n.date}`,
-                community: `${n.building}${n.commRut ? ' • RUT ' + n.commRut : ''}`,
-                tables: [
-                    {
-                        head: ['Datos de la Comunidad Emisora', 'Detalle'],
-                        body: [
-                            ['Comunidad / Edificio', n.building],
-                            ['RUT Comunidad', n.commRut || 'No informado'],
-                            ['Dirección', n.commAddress || 'No informada'],
-                            ['Fecha de Emisión', n.date]
-                        ]
-                    },
-                    {
-                        head: ['Antecedentes de la Notificación (Ley N° 21.442)', 'Detalle'],
-                        body: [
-                            ['N° Inmueble / Unidad', n.unit],
-                            ['Residente / Copropietario', n.resident || 'Propietario/a o Residente de la unidad'],
-                            ['Causal de Infracción', n.cause],
-                            ['Medida / Sanción Aplicada', sanctionLabel],
-                            ['Descripción de los Hechos', n.detail],
-                            ['Fundamento Legal', 'Ley N° 21.442 sobre Copropiedad Inmobiliaria, Reglamento D.S. N° 7 MINVU y Reglamento Interno de Copropiedad.']
-                        ]
-                    }
-                ],
-                qrUrl: buildPublicVerificationUrl({
-                    folio: n.id,
-                    community: n.building,
-                    title: `${n.sanctionType} - ${n.unit}`,
-                    status: sanctionLabel,
-                    detail: `${n.cause} • ${n.detail}`
-                }),
-                evidenceImage: n.image || '',
-                fileName: `Notificacion_${n.id}_${n.unit.replace(/\s+/g, '_')}.pdf`
+            const t = (state.templateDocs || []).find(x => x.id === id);
+            requestOrDeleteRecord('templateDocs', id, `Formato Tipo: ${t?.id || id} - ${t?.title || ''}`, () => {
+                renderTemplatesModule();
             });
         }
 
@@ -5683,22 +5596,16 @@ Extrae exactamente:
         // =====================================================================
         // 13. GESTIÓN DE USUARIOS, CONTRASEÑAS, IDENTIDAD Y RESPALDOS JSON/HTML
         // =====================================================================
-        function renderAllModules() {
-            renderMatrixModule();
-            renderTasksChecklistModule();
-            renderDashboardModule();
-            renderShiftsModule();
-            renderStewardModule();
-            renderMetersModule();
-            renderAuditModule();
-            renderHolidaysModule();
-            renderSuppliesModule();
-            renderStaffLogModule();
-            renderVacationsModule();
-            renderStaffProfilesModule();
-            renderDocumentsModule();
-            renderTemplatesModule();
-            updateDeleteRequestsBadge();
+        function openUsersModal() {
+            if (!state.currentUser?.isSuperAdmin) {
+                return showToast('Solo el Superadmin puede gestionar usuarios.', 'error');
+            }
+            const idEl = document.getElementById('edit-user-id');
+            if (idEl) idEl.value = '';
+            document.getElementById('user-form')?.reset();
+            renderUserBuildingCheckboxes([]);
+            renderUsersModalList();
+            document.getElementById('modal-users')?.classList.remove('hidden');
         }
 
         function renderUserBuildingCheckboxes(selected = []) {
